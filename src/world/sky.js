@@ -3,7 +3,7 @@
 import * as THREE from 'three/webgpu';
 import {
   Fn, uniform, vec2, vec3, vec4, float, mix, dot, pow, exp, saturate, smoothstep, normalize, max, min, abs, sin, cos, sqrt, asin, atan, sign, select,
-  positionWorldDirection, positionWorld, cameraPosition, fog, texture, Loop, fract, floor, length, step, time, mod,
+  positionWorldDirection, positionWorld, cameraPosition, fog, texture, Loop, fract, floor, length, step, time, mod, interleavedGradientNoise, screenCoordinate,
 } from 'three/tsl';
 import { CSMShadowNode } from '../../vendor/three/addons/csm/CSMShadowNode.js';
 import { noiseTex } from '../fx/textures.js';
@@ -72,9 +72,9 @@ const starField = Fn(([dir]) => {
 
 // Curtains traced through a slab overhead: each step samples a folded line of noise.
 export const auroraLight = Fn(([dir, steps]) => {
-  const sum = vec3(0).toVar(), base = dir.xz.div(dir.y.max(0.05)).toVar();
+  const sum = vec3(0).toVar(), base = dir.xz.div(dir.y.max(0.05)).toVar(), jit = interleavedGradientNoise(screenCoordinate.xy.add(fract(time.mul(3.7)).mul(47.0)));
   Loop(steps, ({ i }) => {
-    const k = float(i).add(0.5).div(float(steps));
+    const k = float(i).add(jit).div(float(steps));
     const p = base.mul(k.mul(1.25).add(0.85)).mul(0.075).add(vec2(time.mul(0.0012), 0.17));
     const w = texture(noiseTex, p.mul(0.5).add(vec2(0, time.mul(0.0009)))).level(0).r.sub(0.5);
     const n = texture(noiseTex, p.add(vec2(w.mul(0.45), w.mul(-0.32)))).level(0).r;
@@ -170,7 +170,7 @@ export class Atmosphere {
     for (const [n, x] of this.skies) if (n !== p.clouds && this.keep !== n) { x.dispose(); x.image.close?.(); this.skies.delete(n); }
     this.scene.backgroundNode = p.stars || p.aurora ? this.night : this.day;
     this.sun.color.setRGB(...p.sun); this.sun.intensity = p.power;
-    this.hemi.color.setRGB(...p.sky); this.hemi.groundColor.setRGB(...p.bounce); this.hemi.intensity = p.fill * Math.PI * 0.42;
+    this.hemi.color.setRGB(...p.sky); this.hemi.groundColor.setRGB(...p.bounce); this.hemi.intensity = p.fill * Math.PI * 0.56;
     return p;
   }
 

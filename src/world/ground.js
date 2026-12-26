@@ -4,6 +4,7 @@ import {
   Fn, attribute, varying, uniform, vec2, vec3, vec4, float, mix, dot, saturate, smoothstep, normalize, max, min, abs, exp, sin, pow, select,
   positionWorld, normalWorldGeometry, cameraPosition, cameraViewMatrix, texture, time, length, fract, property,
 } from 'three/tsl';
+import { release } from '../core/release.js';
 import { gritTex, noiseTex, waveTex } from '../fx/textures.js';
 import { env, headlight } from './sky.js';
 
@@ -111,5 +112,5 @@ export class Ground {
   // Only the stretch around the camera is drawn.
   update(z, view) { for (const m of this.chunks) m.visible = m.userData.z[0] < z + 60 && m.userData.z[1] > z - view; }
 
-  clear() { for (const m of this.chunks) { m.geometry.dispose(); this.group.remove(m); } this.chunks.length = 0; }
+  clear() { for (const m of this.chunks) release(m); this.chunks.length = 0; }
 }

@@ -49,7 +49,11 @@ export function generate(id, { cols = 113, endless = false, race = false } = {})
         h = Math.max(h, surf + 13 + rise * smooth(-HALF, 40, e) * 22 + noise2(x / 16, z / 16, seed) * 1.6);
       }
     }
-    if (!tunnel) {
+    // A bridge: the ground falls away under the road as well as beside it.
+    const br = stage.bridge && !branch ? smooth(stage.bridge[0] - 4, stage.bridge[0] + 34, s) * smooth(stage.bridge[1] + 4, stage.bridge[1] - 34, s) : 0;
+    if (br > 0) { const deep = stage.land === 'bay' ? -9 : c.ry - 66 - noise2(x / 40, z / 40, seed) * 9; h = lerp(h, Math.min(h, deep), br); rock = Math.max(rock, Math.min(1, br * 2)); grass *= 1 - br; sand *= 1 - br; }
+    if (!tunnel && br > 0.02) { const q = e < 1.1 ? surf - 0.38 : lerp(surf - 0.14, h, smooth(1.7, 5, e)); h = lerp(q, h, smooth(0.02, 0.10, br)); }
+    else if (!tunnel) {
       // Verge: meet the tarmac edge exactly, then ease into the land.
       const k = smooth(1.7, 1.7 + (stage.tight ? 1.6 : 9), e);
       h = e < 1.1 ? surf - 0.38 : lerp(surf - 0.14, h, e < 1.7 ? 0 : k);
@@ -173,6 +177,7 @@ export function generate(id, { cols = 113, endless = false, race = false } = {})
       if (!need) for (const e of [9, 14, 20]) if (probe(e).h < P.y - (e < 10 ? 1.6 : 3.2)) need = true;
       // The outside of sharp bends gets one too.
       if (P.k * side < -0.0042) need = true;
+      if (stage.bridge && !branch && i * 2 > stage.bridge[0] - 24 && i * 2 < stage.bridge[1] + 24) need = true;
       for (let k = i; k < Math.min(path.n, i + 4); k++) a[k] = need ? kind : 0;
     }
     // Close short gaps, drop short pieces, keep fork openings and tunnels clear.
@@ -201,6 +206,8 @@ export function generate(id, { cols = 113, endless = false, race = false } = {})
   const span1 = (a) => a[0] + (a[1] - a[0]) * R();
 
   function place(rule, seg, s, d, opt = {}) {
+    if (stage.bridge && seg.name === 'trunk' && s > stage.bridge[0] - 6 && s < stage.bridge[1] + 6 && rule.kind === 'row') return false;
+    for (const [at, w] of [[stage.viaduct, 13], [stage.arch, 16]]) if (at && Math.abs(s - at) < w) return false;
     const w = world(seg, s, d), x = w.x, z = w.z;
     const e = nearest(x, z, w.g);
     if (e < Math.min(rule.e ? (Array.isArray(rule.e) ? rule.e[0] : rule.e) : 2, 2.2) - 0.4) return false;
@@ -311,6 +318,10 @@ export function generate(id, { cols = 113, endless = false, race = false } = {})
   const crowd = (s0, s1, n) => { for (let i = 0; i < n; i++) { const s = s0 + R() * (s1 - s0), side = R() < 0.5 ? -1 : 1; trunk.at(s, Q); const w = world(segments[0], s, side * (Q.hw + (kind === 4 || kind === 5 ? 1.9 : 2.6) + R() ** 1.7 * (kind === 5 ? 0.6 : 4.2))), g = gridAt(w.x, w.z, G); if (g.up < 0.6 || g.y < P.y - 30) continue; put('fan' + ((R() * 4) | 0), w.x, kind === 5 ? Math.max(g.y, Q.y - 0.2) : g.y, w.z, 0.92 + R() * 0.16, -Q.h + (side > 0 ? -1 : 1) * 1.57 + (R() - 0.5), R(), 0, 0); } };
   if (stage.first) crowd(168, 268, 170);
   if (roads.finish) crowd(roads.finish - 70, roads.finish + 90, 320);
+
+  // Balloons drift over the vineyards.
+  if (stage.land === 'hills') for (let i = 0; i < 11; i++) { const w = world(segments[0], 420 + i * 360 + R() * 160, (R() < 0.5 ? -1 : 1) * (70 + R() * 210)); put('balloon', w.x, gridAt(w.x, w.z, G).y + 34 + R() * 62, w.z, 0.9 + R() * 0.5, R() * 6.28, R()); }
+  if (stage.arch) for (const side of [-1, 1]) for (let q = -5; q <= 5; q += 5) bump('trunk', stage.arch + q, side * (HALF + 5.4), 3.2);
 
   // Sort props along the road, so drawing can take a contiguous slice.
   const scatter = {};

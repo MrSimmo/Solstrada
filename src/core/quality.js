@@ -3,22 +3,22 @@
 export const TIERS = {
   low: {
     label: 'Low', order: 0, maxPixels: 1.0e6, maxRatio: 1.25, scale: 1, msaa: 0,
-    taa: false, ao: false, bloom: true, motionBlur: false, shafts: false, ssr: false, liveReflections: false,
-    shadow: { cascades: 1, size: 1024, far: 60 }, view: 620, grass: 0, lod: 0.55, sky: 2048, cols: 81, particles: 0.4,
+    taa: false, ao: false, bloom: true, motionBlur: false, shafts: false, ssr: false,
+    shadow: { cascades: 1, size: 1024, far: 60 }, view: 620, grass: 0, lod: 0.75, sky: 2048, cols: 81, particles: 0.4,
   },
   medium: {
     label: 'Medium', order: 1, maxPixels: 1.9e6, maxRatio: 1.6, scale: 1, msaa: 4,
-    taa: false, ao: false, bloom: true, motionBlur: false, shafts: true, ssr: false, liveReflections: false,
+    taa: false, ao: false, bloom: true, motionBlur: false, shafts: true, ssr: false,
     shadow: { cascades: 2, size: 1024, far: 110 }, view: 820, grass: 0.35, lod: 0.8, sky: 2048, cols: 97, particles: 0.7,
   },
   high: {
     label: 'High', order: 2, maxPixels: 3.7e6, maxRatio: 2, scale: 0.72, msaa: 0,
-    taa: true, ao: true, bloom: true, motionBlur: true, shafts: true, ssr: true, liveReflections: false,
+    taa: true, ao: true, bloom: true, motionBlur: true, shafts: true, ssr: true,
     shadow: { cascades: 3, size: 2048, far: 170 }, view: 1000, grass: 0.7, lod: 1, sky: 4096, cols: 113, particles: 1,
   },
   ultra: {
     label: 'Ultra', order: 3, maxPixels: 8.3e6, maxRatio: 2, scale: 0.85, msaa: 0,
-    taa: true, ao: true, bloom: true, motionBlur: true, shafts: true, ssr: true, liveReflections: true,
+    taa: true, ao: true, bloom: true, motionBlur: true, shafts: true, ssr: true,
     shadow: { cascades: 3, size: 2048, far: 230 }, view: 1250, grass: 1, lod: 1.35, sky: 4096, cols: 113, particles: 1.4,
   },
 };

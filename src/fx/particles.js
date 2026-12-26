@@ -71,15 +71,15 @@ export class Weather {
       const d = length(p); fadeV.assign(smoothstep(22.0, 11.0, d).mul(smoothstep(0.7, 2.6, d)));
       const at = p.add(cameraPosition), c = cameraViewMatrix.mul(vec4(at, 1)).xyz;
       // Streak along the path the drop takes past the camera during a short exposure.
-      const move = cameraViewMatrix.mul(vec4(this.drift.sub(this.vel), 0)).xyz.mul(select(rain, float(0.011), float(0.0042)));
-      const c2 = c.add(move), l = c2.xy.div(c2.z.negate().max(0.1)).sub(c.xy.div(c.z.negate().max(0.1))), dir = l.div(length(l).max(1e-4)), w = select(rain, float(0.0085), select(snow, float(0.030), float(0.020))), e = positionGeometry.xy;
+      const move = cameraViewMatrix.mul(vec4(this.drift.sub(this.vel), 0)).xyz.mul(select(rain, float(0.020), float(0.0042)));
+      const c2 = c.add(move), l = c2.xy.div(c2.z.negate().max(0.1)).sub(c.xy.div(c.z.negate().max(0.1))), dir = l.div(length(l).max(1e-4)), w = select(rain, float(0.0060), select(snow, float(0.030), float(0.020))), e = positionGeometry.xy;
       const mid = mix(c, c2, e.y.add(0.5)), side = vec2(dir.y.negate(), dir.x).mul(e.x.mul(w).mul(2.0)).add(dir.mul(e.y.mul(w).mul(select(rain, float(0), float(2.0)))));
       return cameraProjectionMatrix.mul(vec4(mid.add(vec3(side, 0)), 1));
     })();
     const e = uv().sub(0.5), dotS = smoothstep(0.5, 0.1, length(e)), line = smoothstep(0.5, 0.1, abs(e.x)).mul(smoothstep(0.5, 0.3, abs(e.y)));
     const light = env.sky.mul(0.20).add(env.sunColor.mul(0.10)).add(vec3(1, 0.8, 0.6).mul(env.lamps.mul(0.10))).add(vec3(1, 0.94, 0.85).mul(env.beam).mul(0.16)).add(env.flash.mul(0.7));
     const twinkle = sin(time.mul(r(3.3).mul(3).add(1)).add(i)).mul(0.5).add(0.5);
-    m.colorNode = vec4(this.tint.mul(light).mul(select(rain, line.mul(0.42), select(snow, dotS.mul(0.95), dotS.mul(twinkle).mul(1.1)))).mul(varying(fadeV)).mul(this.on).mul(env.inside.oneMinus()), 0);
+    m.colorNode = vec4(this.tint.mul(light).mul(select(rain, line.mul(0.34), select(snow, dotS.mul(0.95), dotS.mul(twinkle).mul(1.1)))).mul(varying(fadeV)).mul(this.on).mul(env.inside.oneMinus()), 0);
     if (tier.taa || tier.ao || tier.ssr) m.mrtNode = mrt(keepBehind(tier));
     this.mesh = new THREE.Mesh(g, m); this.mesh.frustumCulled = false; this.mesh.renderOrder = 7; this.mesh.visible = false; scene.add(this.mesh);
   }

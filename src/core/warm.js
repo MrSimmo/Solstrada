@@ -3,6 +3,7 @@
 import * as THREE from 'three/webgpu';
 import { MODELS } from '../world/models.js';
 import { Car } from '../cars/model.js';
+import { release } from './release.js';
 
 export async function warmUp({ gfx, world, lib, game }, progress) {
   const { scene, camera } = world, group = new THREE.Group(), frame = () => new Promise((r) => requestAnimationFrame(r));
@@ -17,5 +18,5 @@ export async function warmUp({ gfx, world, lib, game }, progress) {
   progress(0.45); await frame(); gfx.render(); progress(0.8); await frame();
   // Night sky is a second sky shader.
   const bg = scene.backgroundNode; scene.backgroundNode = world.atmo.night; gfx.render(); await frame(); scene.backgroundNode = bg; gfx.render(); progress(1); await frame();
-  scene.remove(group); fl.clear(); for (const c of cars) c.group.clear(); world.water.mesh.visible = water; game.weather.mesh.visible = wx; game.parts.clear();
+  scene.remove(group); fl.clear(); for (const c of cars) for (const m of [...c.group.children]) release(m, false); world.water.mesh.visible = water; game.weather.mesh.visible = wx; game.parts.clear();
 }

@@ -188,12 +188,12 @@ export const SCATTER = {
     { sp: 'marker', kind: 'row', step: 200, e: 1.5, side: 1, scale: [1, 1], solid: 0.3 },
   ],
   marsh: [
-    { sp: 'reed', kind: 'spread', per100: 300, e: [3.0, 60], near: 1.8, side: 0, scale: [0.7, 1.5], h: [-1.3, 1.4], mask: [26, -0.1] },
-    { sp: 'mangrove', kind: 'spread', per100: 16, e: [8, 200], near: 1.3, side: 0, scale: [0.7, 1.4], h: [-1.9, 2], mask: [90, 0.0], solid: 0.7 },
+    { sp: 'reed', kind: 'spread', per100: 420, e: [2.6, 46], near: 1.7, side: 0, scale: [0.7, 1.5], h: [-1.3, 1.4], mask: [26, -0.1] },
+    { sp: 'mangrove', kind: 'spread', per100: 34, e: [6.5, 230], near: 1.3, side: 0, scale: [0.7, 1.4], h: [-1.9, 2], mask: [90, 0.0], solid: 0.7 },
     { sp: 'spruce', kind: 'spread', per100: 14, e: [60, 420], near: 1, side: 0, scale: [0.6, 1.1], h: [0.4, 40], mask: [80, 0] },
     { sp: 'deadtree', kind: 'spread', per100: 4, e: [7, 120], near: 1.3, side: 0, scale: [0.8, 1.5], h: [-1.9, 3], mask: [70, 0], solid: 0.4 },
-    { sp: 'lily', kind: 'spread', per100: 60, e: [6, 70], near: 1.3, side: 0, scale: [0.6, 1.4], h: [-1.8, -0.5], mask: [36, 0.1], float: true },
-    { sp: 'stilt', kind: 'village', groups: 6, per: 5, e: [30, 110], side: 0, scale: [0.9, 1.2], spread: 34, float: true },
+    { sp: 'lily', kind: 'spread', per100: 110, e: [6, 70], near: 1.3, side: 0, scale: [0.6, 1.4], h: [-1.8, -0.5], mask: [36, 0.1], float: true },
+    { sp: 'stilt', kind: 'village', groups: 8, per: 5, e: [20, 90], side: 0, scale: [0.9, 1.2], spread: 34, float: true },
     { sp: 'marker', kind: 'row', step: 200, e: 1.2, side: 1, scale: [1, 1], solid: 0.3 },
   ],
   moor: [

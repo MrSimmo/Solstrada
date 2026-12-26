@@ -9,12 +9,12 @@ export const STAGES = {
     road: [[240, 0, 0], [300, 25, 5], [160, 0, -5], [360, -45, 2], [120, 0, 8], [130, 0, -8], [320, 38, 0], [200, 0, 3], [300, -40, 6], [110, 0, 7], [120, 0, -8], [380, 50, -4], [180, 0, 0], [320, -44, 4], [240, 20, 0], [160, 0, -4], [300, -4, 0]],
   },
   vigna: {
-    name: 'Vigna d\u2019Oro', row: 1, col: 0, land: 'hills', y0: 30, seed: 23, traffic: 0.9,
+    name: 'Vigna d\u2019Oro', viaduct: 2330, row: 1, col: 0, land: 'hills', y0: 30, seed: 23, traffic: 0.9,
     about: 'Vineyards and blind crests.',
     road: [[180, 0, 0], [260, -30, 8], [110, 0, 8], [120, 0, -10], [280, 36, 6], [100, 0, 9], [110, 0, -9], [100, 0, 8], [120, 0, -8], [340, -48, 0], [160, 0, 6], [300, 52, -8], [110, 0, 9], [110, 0, -9], [260, -34, 4], [90, 0, 7], [100, 0, -8], [280, 40, 0], [200, 0, 6], [320, -36, -6], [120, 0, 8], [130, 0, -8], [260, 20, 0]],
   },
   redgate: {
-    name: 'Red Gate Canyon', row: 1, col: 1, land: 'canyon', y0: 24, seed: 37, traffic: 0.8,
+    name: 'Red Gate Canyon', arch: 1780, row: 1, col: 1, land: 'canyon', y0: 24, seed: 37, traffic: 0.8,
     about: 'Long straights, sudden corners.',
     road: [[360, 0, 0], [240, 48, 0], [200, 0, 6], [260, -58, 4], [300, 0, -6], [240, 50, 6], [180, 0, 8], [160, 0, -10], [280, -62, 0], [420, 0, 4], [220, 44, -6], [140, 0, 8], [150, 0, -8], [260, -50, 0], [240, 0, 0], [240, 44, 4], [200, -16, 0]],
   },
@@ -29,17 +29,17 @@ export const STAGES = {
     road: [[300, 0, 0], [380, 36, 0], [60, 0, 4], [60, 0, -4], [360, -50, 0], [240, 0, 0], [400, 56, 0], [70, 0, 4.5], [70, 0, -4.5], [340, -60, 0], [200, 0, 0], [60, 0, 4], [60, 0, -4], [380, 54, 0], [420, -36, 0], [400, 0, 0]],
   },
   thunder: {
-    name: 'Thunder Head', row: 2, col: 2, land: 'moor', y0: 24, seed: 61, traffic: 0.8,
+    name: 'Thunder Head', lighthouse: 1560, row: 2, col: 2, land: 'moor', y0: 24, seed: 61, traffic: 0.8,
     about: 'Wet tarmac above a wild sea.',
     road: [[200, 0, 0], [260, -44, 6], [200, 38, -6], [110, 0, 10], [120, 0, -10], [280, 52, 4], [240, -60, -4], [180, 0, 8], [160, 0, -8], [260, 48, 0], [220, -52, 6], [110, 0, 9], [110, 0, -9], [300, 58, 0], [240, -40, -4], [260, 0, 6], [240, -38, -4], [260, 38, 0], [220, 0, 2]],
   },
   whitecrown: {
-    name: 'Whitecrown Pass', row: 3, col: 0, goal: true, land: 'alpine', y0: 40, seed: 71, traffic: 0.7,
+    name: 'Whitecrown Pass', bridge: [2960, 3190], row: 3, col: 0, goal: true, land: 'alpine', y0: 40, seed: 71, traffic: 0.7,
     about: 'Up through the snow and down again.', card: 'Greetings from Whitecrown Pass',
     road: [[200, 0, 6], [220, 50, 10], [260, -64, 12], [240, 60, 10], [180, -40, 8], [220, 0, 10], [260, -58, 8], [280, 62, 6], [120, 0, 8], [130, 0, -10], [240, -48, -6], [260, 56, -12], [220, -50, -10], [200, 0, -10], [260, 48, -8], [260, -44, -6], [240, 28, 0], [200, 0, 0]],
   },
   tramonto: {
-    name: 'Tramonto Bay', row: 3, col: 1, goal: true, land: 'bay', y0: 11, seed: 83, traffic: 0.9,
+    name: 'Tramonto Bay', bridge: [3560, 3980], row: 3, col: 1, goal: true, land: 'bay', y0: 11, seed: 83, traffic: 0.9,
     about: 'Straight into the sunset.', card: 'Greetings from Tramonto Bay',
     road: [[260, 0, 0], [360, -38, 4], [320, 44, -4], [120, 0, 8], [130, 0, -8], [380, -52, 0], [240, 0, 4], [340, 60, -4], [300, -46, 2], [120, 0, 8], [130, 0, -8], [400, 56, 0], [360, -50, 0], [260, 26, 0], [260, 0, 0]],
   },

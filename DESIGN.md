@@ -12,7 +12,9 @@ The game is a postcard you climb into. The title screen is the front of a card: 
 | Token | Value | Use |
 |---|---|---|
 | `--card` | `#ffffff` | Card border, card back, text on the scene |
-| `--card-shade` | `#e8eef6` | Rules, pressed rows, empty slots |
+| `--card-shade` | `#e8eef6` | Rules, stamp paper, select boxes |
+| `--card-press` | `#d4dfee` | Stamp paper under the pointer |
+| `--ink-veil` | ink at 50% | Touch controls, and the scene behind a postcard |
 | `--ink` | `#23186b` | Ballpoint violet-blue: all text on card, outline of scene lettering |
 | `--ink-soft` | `#5b5399` | Secondary text on card |
 | `--coral` | `#ff4a3d` | Primary action, danger, the hero car |
@@ -34,7 +36,7 @@ The game is a postcard you climb into. The title screen is the front of a card: 
 Sentence case everywhere. Scene lettering sits on a slope of −5°, as painted signs do.
 
 ### Spacing and layout
-Scale: 4, 8, 12, 16, 24, 32, 48, 72. Card border: `--border` = clamp(10px, 1.8vw, 26px), lower edge up to 4× that to carry the menu. Breakpoints: compact ≤ 600px wide; short ≤ 480px high. All edges respect safe-area insets. Card backs are left aligned with a vertical rule at the middle on wide screens, as on a postcard: reading on the left, choosing on the right.
+Scale: 4, 8, 12, 16, 24, 32, 48, 72. Card border: `--border` = clamp(10px, 1.8vw, 26px), lower edge `--foot` (84 px on short screens, 92–132 px, 262 px on phones held upright) to carry the menu. Breakpoints: compact ≤ 600px wide; short ≤ 480px high. All edges respect safe-area insets. Card backs are left aligned with a vertical rule at the middle on wide screens, as on a postcard: reading on the left, choosing on the right.
 
 ### Shape and depth
 Square corners. Actions are perforated stamps (scalloped edge cut by a mask). No shadows on flat elements; the card itself casts one hard ink-tinted edge when it is over the scene.

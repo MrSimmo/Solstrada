@@ -41,8 +41,9 @@ export class ChaseCamera {
   }
 
   // Slow orbit for menus and the finish.
-  orbit(dt, x, y, z, { angle, dist = 7, up = 1.6, look = 0.6, fov = 40, side = 0 }) {
-    const c = this.c; this.t += dt; c.position.set(x + Math.sin(angle) * dist, y + up, z - Math.cos(angle) * dist); this.look = (this.look || new THREE.Vector3()).set(x + Math.cos(angle) * side, y + look, z + Math.sin(angle) * side); c.lookAt(this.look);
+  orbit(dt, x, y, z, { angle, dist = 7, up = 1.6, look = 0.6, fov = 40, side = 0, raise = 0 }) {
+    // `raise` lifts the car in the frame on tall screens, clear of whatever covers the lower half.
+    const c = this.c; this.t += dt; look -= raise * clamp((1.2 - c.aspect) / 0.6); c.position.set(x + Math.sin(angle) * dist, y + up, z - Math.cos(angle) * dist); this.look = (this.look || new THREE.Vector3()).set(x + Math.cos(angle) * side, y + look, z + Math.sin(angle) * side); c.lookAt(this.look);
     const f = fov + clamp((1.2 - c.aspect) / 0.75) * 26; if (Math.abs(c.fov - f) > 0.01) { c.fov = f; c.updateProjectionMatrix(); } c.updateMatrixWorld(); this.fov = f; this.prev = null; this.vel.set(0, 0, 0);
   }
 }

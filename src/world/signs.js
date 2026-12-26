@@ -2,6 +2,7 @@
 // into one picture that all boards share.
 import * as THREE from 'three/webgpu';
 import { attribute, varying, vec3, vec4, float, texture, uv, normalize, normalWorldGeometry, positionWorld, step, max, mix, time, sin } from 'three/tsl';
+import { release } from '../core/release.js';
 import { env, headlight } from './sky.js';
 import { atRoad, box, strip, toGeometry } from './road.js';
 import { forkNose } from './gen.js';
@@ -85,6 +86,6 @@ export class Signs {
   line(b, path, s) { for (let i = 0; i < 4; i++) { const d = (i - 1.5) * (HALF / 2), m = atRoad(path, s, d, 0.05, 0, new THREE.Matrix4()).multiply(new THREE.Matrix4().makeRotationX(-Math.PI / 2)); this.quad(b, m, HALF / 2, 1.8, 'check', 0.2); } }
 
   show() { this.mat.map.value = this.tex; }
-  clear() { for (const m of this.list) { m.geometry.dispose(); this.group.remove(m); } this.list.length = 0; this.tex?.dispose(); this.tex = null; }
+  clear() { for (const m of this.list) release(m); this.list.length = 0; this.tex?.dispose(); this.tex = null; }
 }
 export { TINT, TUNNEL_IN };

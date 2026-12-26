@@ -34,10 +34,10 @@ export const LOOKS = {
     grass: { root: [0.02, 0.05, 0.01], tip: [0.16, 0.30, 0.06], tall: 0.55, flowers: 0.12 }, road: [0.075, 0.078, 0.078], shafts: 1.5, bloom: 0.34, wet: 0.12,
   }),
   marsh: look('marsh', {
-    sun: [1, 0.62, 0.42], power: 2.9, zenith: [0.20, 0.27, 0.42], mid: [0.44, 0.42, 0.50], horizon: [0.86, 0.60, 0.52], sunHorizon: [1.35, 0.78, 0.48],
-    sky: [0.52, 0.52, 0.64], bounce: [0.34, 0.30, 0.27], fill: 1.15, haze: 0.0011, mist: 0.0030, mistTop: 8, wind: 0.12, glow: 0.8, tint: [1.05, 0.99, 0.97], shade: [1.0, 0.98, 1.03], saturation: 1.04, contrast: 1.0,
-    ground: { a: [0.10, 0.12, 0.05], b: [0.18, 0.16, 0.08], verge: [0.24, 0.20, 0.13], sand: [0.16, 0.14, 0.10] }, grass: { root: [0.07, 0.08, 0.03], tip: [0.42, 0.40, 0.18], tall: 0.9, flowers: 0.1 },
-    water: [0.035, 0.055, 0.055], shallow: [0.10, 0.12, 0.09], waves: 0.05, foam: 0, wet: 0.25, shafts: 1.1, bloom: 0.36,
+    sun: [1, 0.60, 0.36], power: 3.0, zenith: [0.10, 0.17, 0.36], mid: [0.32, 0.30, 0.44], horizon: [0.78, 0.44, 0.40], sunHorizon: [1.35, 0.66, 0.34],
+    sky: [0.46, 0.46, 0.62], bounce: [0.30, 0.26, 0.24], fill: 1.05, haze: 0.00062, mist: 0.0034, mistTop: 3.2, wind: 0.12, glow: 0.8, tint: [1.05, 0.99, 0.95], shade: [0.97, 0.99, 1.05], saturation: 1.14, contrast: 1.08,
+    ground: { a: [0.09, 0.12, 0.04], b: [0.17, 0.16, 0.06], verge: [0.24, 0.19, 0.12], sand: [0.12, 0.11, 0.08] }, grass: { root: [0.06, 0.08, 0.02], tip: [0.46, 0.40, 0.14], tall: 0.95, flowers: 0.1 },
+    water: [0.020, 0.036, 0.040], shallow: [0.07, 0.10, 0.075], waves: 0.03, foam: 0, wet: 0.2, shafts: 0.9, bloom: 0.34,
   }),
   thunder: look('thunder', {
     sun: [0.80, 0.86, 1], power: 1.25, zenith: [0.055, 0.075, 0.105], mid: [0.10, 0.13, 0.17], horizon: [0.26, 0.31, 0.35], sunHorizon: [0.44, 0.47, 0.46],

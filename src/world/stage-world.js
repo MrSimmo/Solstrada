@@ -10,11 +10,13 @@ import { Water } from './water.js';
 import { Flora } from './flora.js';
 import { Grass } from './grass.js';
 import { Signs } from './signs.js';
+import { Landmarks } from './landmarks.js';
 import { variant } from '../track/stages.js';
 import { buildRoads, FORK, SWAP, TUNNEL_IN } from '../track/path.js';
 import { BAND, BAND_STEP, DZ } from './gen.js';
 import { LOOKS } from './looks.js';
 import { Route } from '../game/drive.js';
+import { release } from '../core/release.js';
 import { clamp, smooth } from '../core/math.js';
 
 const WET = new Set(['coast', 'bay', 'moor', 'marsh', 'salt', 'city']);
@@ -44,10 +46,11 @@ export class StageWorld {
     await tick(); ground.build(data); await tick();
     for (const _ of road.build(stage, roads, data)) await tick();
     signs.build(stage, roads); await tick();
+    const marks = new Landmarks(road, this.tier); marks.build(stage, roads, (x, z) => this.height(x, z, data)); group.add(marks.group); await tick();
     for (const _ of flora.build(data)) await tick();
     if (roads.left) for (const p of [roads.left, roads.right]) { const at = p.at(SWAP.back + TUNNEL_IN - 1, {}), q = new THREE.Mesh(this.exitGeo, this.exitMat); q.position.set(at.x, at.y + 4, at.z); q.rotation.y = -at.h; q.name = 'exit'; group.add(q); }
     group.add(ground.group, road.group, flora.group, signs.group);
-    return { id, stage, opts, roads, data, ground, road, flora, signs, group, marks: signs.marks, route: () => new Route(roads, data.barriers, data.colliders, !!stage.first) };
+    return { id, stage, opts, roads, data, ground, road, flora, signs, landmarks: marks, group, marks: signs.marks, route: () => new Route(roads, data.barriers, data.colliders, !!stage.first) };
   }
 
   show(w) {
@@ -58,12 +61,12 @@ export class StageWorld {
     this.water.mesh.visible = WET.has(w.stage.land);
     this.band = w.data; return look;
   }
-  drop(w) { w.ground.clear(); w.road.clear(); w.flora.clear(); w.signs.clear(); }
+  drop(w) { for (const m of w.group.children.filter((c) => c.name === 'exit')) release(m, false); w.ground.clear(); w.road.clear(); w.flora.clear(); w.signs.clear(); w.landmarks.clear(); }
   setExit(id) { const p = LOOKS[id]; this.exit.value.set(...p.horizon).multiplyScalar(p.stars ? 1.2 : 2.6).addScalar(p.stars ? 0.02 : 0.5); }
 
   // Ground height near the road, from the same numbers the grass uses.
-  height(x, z) {
-    const w = this.band, r = clamp((w.z0 - z) / DZ, 0, w.rows - 1.001), j = r | 0, t = r - j, c = w.centre[j] + (w.centre[j + 1] - w.centre[j]) * t, u = clamp((x - c) / BAND_STEP + BAND / 2 - 0.5, 0, BAND - 1.001), i = u | 0, f = u - i, h = (a, b) => w.band[(b * BAND + a) * 2];
+  height(x, z, w = this.band) {
+    const r = clamp((w.z0 - z) / DZ, 0, w.rows - 1.001), j = r | 0, t = r - j, c = w.centre[j] + (w.centre[j + 1] - w.centre[j]) * t, u = clamp((x - c) / BAND_STEP + BAND / 2 - 0.5, 0, BAND - 1.001), i = u | 0, f = u - i, h = (a, b) => w.band[(b * BAND + a) * 2];
     return (h(i, j) * (1 - f) + h(i + 1, j) * f) * (1 - t) + (h(i, j + 1) * (1 - f) + h(i + 1, j + 1) * f) * t;
   }
 

@@ -4,6 +4,7 @@ import {
   Fn, attribute, varying, uniform, vec2, vec3, vec4, float, mix, dot, saturate, smoothstep, normalize, max, min, abs, sin, cos, pow, select, fract, floor, step, mod, exp, fwidth, reflect,
   positionWorld, normalWorldGeometry, cameraPosition, cameraViewMatrix, texture, time, length, mrt, output, velocity, packNormalToOctahedral,
 } from 'three/tsl';
+import { release } from '../core/release.js';
 import { gritTex, noiseTex } from '../fx/textures.js';
 import { env, headlight, reflected } from './sky.js';
 import { cloudShade, pal, splitSurface } from './ground.js';
@@ -69,8 +70,8 @@ export function roadMaterial(tier) {
     const near = smoothstep(90.0, 6.0, length(p.sub(cameraPosition)));
     const bump = g1.mul(0.50).mul(near).add(g2.mul(0.22).mul(near.mul(0.8).add(0.2))).mul(mix(float(1), float(0.10), smoothstep(0.35, 0.9, film))).toVar();
     // Rings where rain lands.
-    const rc = floor(p.xz.mul(2.6)), rf = fract(p.xz.mul(2.6)).sub(0.5), rt = fract(time.mul(1.7).add(hash1(rc.x.add(rc.y.mul(57.0))))), rl = length(rf);
-    bump.addAssign(rf.div(rl.max(0.05)).mul(sin(rl.sub(rt.mul(0.5)).mul(60.0))).mul(smoothstep(0.09, 0.0, abs(rl.sub(rt.mul(0.45))))).mul(rt.oneMinus()).mul(env.rain).mul(film).mul(near).mul(0.35));
+    const rc = floor(p.xz.mul(2.6)), rf = fract(p.xz.mul(2.6)).sub(vec2(hash1(rc.x.mul(3.1).add(rc.y)), hash1(rc.y.mul(5.7).add(rc.x))).mul(0.4).add(0.3)), rt = fract(time.mul(1.7).add(hash1(rc.x.add(rc.y.mul(57.0))))), rl = length(rf);
+    bump.addAssign(rf.div(rl.max(0.05)).mul(sin(rl.sub(rt.mul(0.5)).mul(60.0))).mul(smoothstep(0.09, 0.0, abs(rl.sub(rt.mul(0.45))))).mul(rt.oneMinus()).mul(env.rain).mul(film).mul(near).mul(0.15));
     const N = normalize(n.add(vec3(bump.x, 0, bump.y)));
     const lampsOut = lampPool(s, d).add(tunnelLamps(s, d).mul(inside).mul(1.3));
     const glowOut = col.mul(lampsOut.add(headlight(p, N))).toVar();
@@ -277,7 +278,7 @@ export class Road {
   }
 
   update(z, view) { for (const m of this.meshes) m.visible = m.userData.z[0] < z + 40 && m.userData.z[1] > z - view; }
-  clear() { for (const m of this.meshes) { m.geometry.dispose(); this.group.remove(m); } this.meshes.length = 0; }
+  clear() { for (const m of this.meshes) release(m); this.meshes.length = 0; }
 }
 
 export function setRoadLook(look, stage) {

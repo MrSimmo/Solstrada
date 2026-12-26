@@ -5,6 +5,7 @@ import {
   Fn, attribute, varying, vec2, vec3, vec4, float, mix, dot, saturate, smoothstep, normalize, max, min, abs, sin, cos, pow, select, fract, floor, step, reflect, uv, mod, length,
   positionGeometry, positionPrevious, positionWorld, normalGeometry, cameraPosition, cameraViewMatrix, texture, time, uniform,
 } from 'three/tsl';
+import { release } from '../core/release.js';
 import { env, headlight, reflected } from './sky.js';
 import { cloudShade } from './ground.js';
 import { leafAtlas, MODELS } from './models.js';
@@ -160,5 +161,5 @@ export class Flora {
     }
   }
 
-  clear() { for (const s of this.sets) for (const m of s.meshes) { this.group.remove(m.mesh); for (const k of Object.keys(m.mesh.geometry.attributes)) if (k !== 'iA' && k !== 'iB') m.mesh.geometry.deleteAttribute(k); m.mesh.geometry.index = null; m.mesh.geometry.dispose(); } this.sets.length = 0; }
+  clear() { for (const s of this.sets) for (const m of s.meshes) { for (const k of Object.keys(m.mesh.geometry.attributes)) if (k !== 'iA' && k !== 'iB') m.mesh.geometry.deleteAttribute(k); m.mesh.geometry.index = null; release(m.mesh); } this.sets.length = 0; }
 }

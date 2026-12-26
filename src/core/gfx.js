@@ -173,7 +173,7 @@ export class Gfx {
       const u = uv().toVar(), c = u.sub(0.5), r2 = dot(c, c);
       // Rain on the lens bends the picture.
       const cell = texture(noiseTex, u.mul(vec2(fx.aspect, 1)).mul(1.7).add(vec2(0, time.mul(-0.012)))).level(0);
-      const bead = smoothstep(0.17, 0.05, cell.b).mul(fx.drops).toVar();
+      const bead = smoothstep(0.17, 0.05, cell.b).mul(fx.drops).mul(smoothstep(0.13, 0.34, r2)).toVar(); // only towards the edges, clear of the road
       u.addAssign(vec2(cell.r.sub(0.5), cell.g.sub(0.5)).mul(bead).mul(0.05));
       const col = base.sample(u).rgb.toVar();
       if (t.motionBlur) {
