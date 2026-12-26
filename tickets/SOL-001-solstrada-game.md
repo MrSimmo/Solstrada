@@ -143,3 +143,9 @@ Files: whole repository; start with README.md, `src/main.js`, `src/game/game.js`
 Verified by: the evidence above.
 Known limits: not run on a real iPhone, iPad, Android phone or physical gamepad; those were emulated. Sound was checked by measurement (levels, spectrum, harmony, loop joins), not by ear. No trademark search was made for the name.
 Follow-ups: none opened.
+
+### 2026-12-26 09:18 — operator — Decision
+"Please stop the server, commit all and merge to main ready for me to push to github and deploy to pages."
+
+### 2026-12-26 09:18 — Opus 5.6 — Decision
+**SOL-001 D11:** Merged to `main` by fast-forward, with the ticket's full history. Every commit was searched first for network addresses, names, email addresses and local paths; none were found outside the vendored engine. **Rejected:** a squash (nothing to hide, and the steps are useful). **Review:** none
