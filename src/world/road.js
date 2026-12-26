@@ -65,9 +65,9 @@ export function roadMaterial(tier) {
     const puddle = smoothstep(0.50, 0.66, n1.r.mul(0.62).add(n2.r.mul(0.40)).add(track.mul(0.05))).mul(smoothstep(-0.2, 0.5, q));
     const wet = env.wet.mul(inside.oneMinus()).mul(drift.oneMinus()), film = wet.mul(mix(float(0.42), float(1.0), puddle)).toVar();
     col.mulAssign(film.mul(-0.50).add(1));
-    const g1 = texture(gritTex, vec2(s, d).mul(0.62)).xy.sub(0.5), g2 = texture(gritTex, vec2(s, d).mul(0.13)).xy.sub(0.5);
+    const g1 = texture(gritTex, vec2(s, d).mul(1.25)).xy.sub(0.5), g2 = texture(gritTex, vec2(s, d).mul(0.41)).xy.sub(0.5);
     const near = smoothstep(90.0, 6.0, length(p.sub(cameraPosition)));
-    const bump = g1.mul(0.55).mul(near).add(g2.mul(0.30)).mul(mix(float(1), float(0.10), smoothstep(0.35, 0.9, film))).toVar();
+    const bump = g1.mul(0.50).mul(near).add(g2.mul(0.22).mul(near.mul(0.8).add(0.2))).mul(mix(float(1), float(0.10), smoothstep(0.35, 0.9, film))).toVar();
     // Rings where rain lands.
     const rc = floor(p.xz.mul(2.6)), rf = fract(p.xz.mul(2.6)).sub(0.5), rt = fract(time.mul(1.7).add(hash1(rc.x.add(rc.y.mul(57.0))))), rl = length(rf);
     bump.addAssign(rf.div(rl.max(0.05)).mul(sin(rl.sub(rt.mul(0.5)).mul(60.0))).mul(smoothstep(0.09, 0.0, abs(rl.sub(rt.mul(0.45))))).mul(rt.oneMinus()).mul(env.rain).mul(film).mul(near).mul(0.35));

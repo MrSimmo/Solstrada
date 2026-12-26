@@ -36,8 +36,9 @@ export function noise2(x, y, seed = 0) {
 }
 
 export function fbm(x, y, oct = 4, seed = 0, gain = 0.5) {
+  // `oct` may be fractional: the last octave fades in, so detail can thin out smoothly.
   let s = 0, a = 1, n = 0;
-  for (let i = 0; i < oct; i++) { s += a * noise2(x, y, seed + i * 17); n += a; a *= gain; x = x * 2.03 + 11.7; y = y * 2.03 - 7.3; }
+  for (let i = 0; i < oct; i++) { const f = Math.min(1, oct - i); s += a * f * noise2(x, y, seed + i * 17); n += a; a *= gain; x = x * 2.03 + 11.7; y = y * 2.03 - 7.3; }
   return s / n;
 }
 
@@ -46,7 +47,7 @@ export function ridge(x, y, oct = 4, seed = 0) {
   let s = 0, a = 1, n = 0, w = 1;
   for (let i = 0; i < oct; i++) {
     let r = 1 - Math.abs(noise2(x, y, seed + i * 31)); r *= r;
-    s += a * r * w; n += a; w = clamp(r * 1.6); a *= 0.5; x = x * 2.1 + 5.2; y = y * 2.1 + 1.3;
+    const f = Math.min(1, oct - i); s += a * lerp(0.45, r, f) * w; n += a; w = clamp(r * 1.6); a *= 0.5; x = x * 2.1 + 5.2; y = y * 2.1 + 1.3;
   }
   return s / n;
 }
