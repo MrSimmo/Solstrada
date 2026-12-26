@@ -23,7 +23,9 @@ export class Particles {
       const round = vec2(p.x.mul(cs).sub(p.y.mul(sn)), p.x.mul(sn).add(p.y.mul(cs))), l = length(st.xy), dir = st.xy.div(l.max(1e-4)), streak = dir.mul(p.y.add(positionGeometry.y.mul(l))).add(vec2(dir.y.negate(), dir.x).mul(p.x));
       return cameraProjectionMatrix.mul(vec4(c.add(vec3(select(l.greaterThan(0.02), streak, round), 0)), 1));
     })();
-    const t = texture(puffTexture(), uv()), col = varying(iC), glow = step(1.0001, col.w), al = min(col.w, 1);
+    // Sprites thin out as they reach the lens.
+    const nearLens = varying(smoothstep(1.6, 6.0, length(iA.xyz.sub(cameraPosition))));
+    const t = texture(puffTexture(), uv()), col = varying(iC), glow = step(1.0001, col.w), al = min(col.w, 1).mul(nearLens);
     const light = env.sky.mul(0.34).add(env.sunColor.mul(0.17)).mul(env.inside.mul(-0.75).add(1)).add(env.tunnelLight.mul(env.inside).mul(0.4)).add(vec3(1, 0.7, 0.4).mul(env.lamps).mul(0.05));
     const dot_ = smoothstep(0.5, 0.12, length(uv().sub(0.5)));
     m.colorNode = select(glow.greaterThan(0.5), vec4(col.rgb.mul(col.w).mul(dot_), 0), vec4(col.rgb.mul(light).mul(t.r).mul(t.a).mul(al), t.a.mul(al)));

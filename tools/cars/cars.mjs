@@ -24,7 +24,7 @@ function shell(p) {
     return smax(d, (p.floor ?? 0.15) - y, 0.04);
   };
 }
-const arches = (p, r = 0.055) => mirror(any(cylX(p.rF, p.axF, p.rF + r, p.archIn ?? 0.52, 1.4, 0.012), cylX(p.rR, p.axR, p.rR + r, p.archIn ?? 0.52, 1.4, 0.012)));
+const arches = (p, r = 0.055) => mirror(any(cylX(p.rF, p.axF, p.rF + (p.archF ?? r), p.archIn ?? 0.645, 1.4, 0.012), cylX(p.rR, p.axR, p.rR + r, p.archIn ?? 0.62, 1.4, 0.012)));
 const liners = (p, skin = null) => { const f = liners0(p); return skin ? (x, y, l) => Math.max(f(x, y, l), skin(x, y, l) + 0.012) : f; };
 const liners0 = (p) => mirror(any((x, y, l) => Math.max(Math.abs(Math.hypot(y - p.rF, l - p.axF) - p.rF - 0.062) - 0.012, 0.50 - x, x - (p.lx ?? 0.86), 0.12 - y), (x, y, l) => Math.max(Math.abs(Math.hypot(y - p.rR, l - p.axR) - p.rR - 0.062) - 0.012, 0.50 - x, x - (p.lx ?? 0.88), 0.12 - y), rbox(0.51, 0.40, p.axF, 0.015, 0.26, 0.36, 0.01), rbox(0.51, 0.40, p.axR, 0.015, 0.26, 0.38, 0.01)));
 
@@ -71,7 +71,7 @@ const ring = (cx, cy, cl, R, r, tilt) => rotated((x, y, l) => Math.hypot(Math.hy
 // Vela Spider: open two-seat wedge, long humps behind the seats, strakes in the door.
 function vela() {
   const p = {
-    axF: 1.26, axR: -1.24, rF: 0.325, rR: 0.345, crown: 0.055, fenderF: 0.085, fenderR: 0.050, flare: 0.022, crease: 0.585, tumble: 0.30, tuck: 0.13, kTop: 0.075, kNose: 0.06, kTail: 0.045, floor: 0.16,
+    axF: 1.26, axR: -1.24, rF: 0.325, rR: 0.345, crown: 0.055, fenderF: 0.098, fenderR: 0.050, archF: 0.045, flare: 0.022, crease: 0.585, tumble: 0.30, tuck: 0.13, kTop: 0.075, kNose: 0.06, kTail: 0.045, floor: 0.16,
     top: [[2.20, 0.445], [2.0, 0.515], [1.6, 0.600], [1.2, 0.672], [0.86, 0.735], [0.70, 0.768], [0.3, 0.790], [-0.2, 0.815], [-0.62, 0.850], [-1.0, 0.872], [-1.5, 0.872], [-1.95, 0.868], [-2.12, 0.878]],
     plan: [[2.20, 0.74], [2.05, 0.835], [1.7, 0.905], [1.26, 0.935], [0.7, 0.915], [0.1, 0.905], [-0.45, 0.925], [-0.95, 0.975], [-1.35, 0.990], [-1.8, 0.975], [-2.12, 0.925]],
     nose: (x, y) => 2.19 - 0.30 * x * x - 0.10 * x ** 4 - (y < 0.40 ? (0.40 - y) * 0.32 : 0) - (y > 0.45 ? (y - 0.45) * 0.4 : 0),
@@ -131,7 +131,7 @@ const tubes = (pts, r) => mirror((x, y, l) => { let m = 9; for (const [a, b] of 
 // Kestrel: mid-engined coupe, all straight lines, tall rear wing.
 function kestrel() {
   const p = {
-    axF: 1.22, axR: -1.22, rF: 0.315, rR: 0.340, crown: 0.045, fenderF: 0.055, fenderR: 0.045, flare: 0.020, crease: 0.545, tumble: 0.36, tuck: 0.12, kTop: 0.050, kNose: 0.045, kTail: 0.035, floor: 0.15,
+    axF: 1.22, axR: -1.22, rF: 0.315, rR: 0.340, crown: 0.045, fenderF: 0.088, fenderR: 0.045, archF: 0.040, flare: 0.020, crease: 0.545, tumble: 0.36, tuck: 0.12, kTop: 0.050, kNose: 0.045, kTail: 0.035, floor: 0.15,
     top: [[2.18, 0.420], [1.9, 0.500], [1.4, 0.600], [0.95, 0.690], [0.4, 0.745], [-0.3, 0.790], [-0.9, 0.835], [-1.5, 0.865], [-2.05, 0.880]],
     plan: [[2.18, 0.76], [2.0, 0.85], [1.6, 0.900], [1.22, 0.915], [0.5, 0.900], [-0.2, 0.910], [-0.8, 0.945], [-1.3, 0.960], [-1.8, 0.945], [-2.05, 0.915]],
     nose: (x, y) => 2.17 - 0.26 * x * x - (y < 0.38 ? (0.38 - y) * 0.36 : 0) - (y > 0.42 ? (y - 0.42) * 0.5 : 0),

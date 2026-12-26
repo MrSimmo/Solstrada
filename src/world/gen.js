@@ -259,7 +259,7 @@ export function generate(id, { cols = 113, endless = false, race = false } = {})
           if (e < 11) continue;
           const d = side * (Q.hw + e), w = world(seg, s, d), k = span1(rule.scale);
           if (placed.some((p) => Math.hypot(p[0] - w.x, p[1] - w.z) < 10.5 * k)) continue;
-          if (place({ ...rule, up: 0.5 }, seg, s, d, { scale: k, yaw: -Q.h + Math.round(R() * 3) * Math.PI / 2 + (R() - 0.5) * 0.3, a: R(), b: R() })) placed.push([w.x, w.z]);
+          if (place({ ...rule, up: 0.5 }, seg, s, d, { scale: k, yaw: -Q.h + Math.round(R() * 3) * Math.PI / 2 + (R() - 0.5) * 0.3, a: 0, b: 0 })) placed.push([w.x, w.z]);
         }
       }
     },
