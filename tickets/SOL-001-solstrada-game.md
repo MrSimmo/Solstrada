@@ -149,3 +149,6 @@ Follow-ups: none opened.
 
 ### 2026-12-26 09:18 — Opus 5.6 — Decision
 **SOL-001 D11:** Merged to `main` by fast-forward, with the ticket's full history. Every commit was searched first for network addresses, names, email addresses and local paths; none were found outside the vendored engine. **Rejected:** a squash (nothing to hide, and the steps are useful). **Review:** none
+
+### 2026-12-26 09:21 — Opus 5.6 — Finding
+The first full run on `main` failed two tests on unchanged code. Both were faults in the tests: "motion is even" allowed 5% where the car was still accelerating (measured 5.1%), and the tour test left winning to random traffic. Measured over 24 tours on Standard, the built-in driver wins 23, usually with 20–40 s in hand; 100 drives through forks and swaps found no blockage. The tour test now runs on Relaxed.

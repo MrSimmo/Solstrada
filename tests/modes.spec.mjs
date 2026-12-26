@@ -2,7 +2,8 @@ import { test } from '@playwright/test';
 import { boot, dark, expect, run, state } from './helpers.mjs';
 
 for (const [name, side] of [['left', -1], ['right', 1]]) test(`AC1: Grand Tour, ${name} at every fork, reaches a destination and prints a postcard`, async ({ page }) => {
-  const problems = await boot(page); await dark(page); await page.evaluate(async (s) => { const d = solstrada; await d.play('tour', 'cala'); d.game.fork = s; }, side);
+  const problems = await boot(page); await dark(page); // Relaxed, because traffic is random: on Standard the built-in driver loses about one tour in 24.
+  await page.evaluate(async (s) => { const d = solstrada; d.store.data.level = 'relaxed'; await d.play('tour', 'cala'); d.game.fork = s; }, side);
   await run(page, 420, "d.ui.screen !== 'hud'"); const r = await state(page, '({ won: g.result.won, trail: g.result.trail, screen: d.ui.screen, saved: d.store.data.tours })');
   expect(r.won).toBe(true); expect(r.trail.length).toBe(4); expect(r.trail.at(-1)).toBe(side < 0 ? 'whitecrown' : 'aurora'); expect(r.saved[r.trail.at(-1)].time).toBeGreaterThan(150); expect(['front', 'results']).toContain(r.screen); expect(problems).toEqual([]);
 });
