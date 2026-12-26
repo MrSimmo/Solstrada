@@ -11,12 +11,14 @@ for (let i = 0; i < jobs.length; i += 4) await Promise.all(jobs.slice(i, i + 4).
   const page = await ctx.newPage(), logs = [];
   if (V.SAVE) await page.addInitScript((s) => localStorage.setItem('solstrada/save', s), V.SAVE);
   page.on('console', (m) => { if (m.type() !== 'log' || V.LOG) logs.push(m.type() + ': ' + m.text().slice(0, +(V.LOGLEN || 700))); });
-  page.on('pageerror', (e) => logs.push('pageerror: ' + (e.stack || e.message).slice(0, 900)));
+  // A page error before the game is up ends the wait at once.
+  let fail; const failed = new Promise((_, r) => { fail = r; }); failed.catch(() => {});
+  page.on('pageerror', (e) => { logs.push('pageerror: ' + (e.stack || e.message).slice(0, 900)); fail(new Error('page error')); });
   await page.goto(`http://localhost:${V.PORT || 8123}/?${query}`);
   let res = '';
   try {
-    await page.waitForFunction(() => window.__booted || document.querySelector('#boot.failed'), null, { timeout: 40000 });
-    if (js) res = await page.evaluate(`(async () => { const d = window.solstrada || window.dev; const raf = () => new Promise((r) => requestAnimationFrame(r)), wait = (ms) => new Promise((r) => setTimeout(r, ms)); ${js} })()`);
+    await Promise.race([failed, page.waitForFunction(() => window.__booted || document.querySelector('#boot.failed'), null, { timeout: 25000 })]);
+    if (js) res = await Promise.race([failed, page.evaluate(`(async () => { const d = window.solstrada || window.dev; const raf = () => new Promise((r) => requestAnimationFrame(r)), wait = (ms) => new Promise((r) => setTimeout(r, ms)); ${js} })()`)]);
     await page.waitForTimeout(+(V.WAIT || 700));
   } catch (e) { logs.push('stopped: ' + e.message.slice(0, 400)); }
   await page.screenshot({ path: out });

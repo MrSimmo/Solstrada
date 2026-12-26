@@ -78,8 +78,12 @@ export function buildPath(segs, from = {}, width = () => HALF) {
   return p;
 }
 
-export const FORK = { widen: 180, hold: 130, bend: 230, angle: 36, tunnel: 420, mouth: 250 };
+// Tunnel lamps repeat every 12 m, so tunnel distances are multiples of 12: the world can then be
+// swapped inside one without a visible step. SWAP: branch position where the next stage takes over,
+// and how far back its own road position is.
+export const FORK = { widen: 180, hold: 130, bend: 230, angle: 36, tunnel: 420, mouth: 252 };
 export const TUNNEL_IN = 170;   // metres of tunnel before a stage opens out
+export const SWAP = { at: 402, back: 384 };
 
 // Roads of one stage: a trunk, and for stages that fork, a left and a right branch.
 export function buildRoads(stage) {
@@ -95,7 +99,7 @@ export function buildRoads(stage) {
   const trunk = buildPath([...lead, ...stage.road, [FORK.widen, 0, 0], [FORK.hold, 0, 0]], { y }, (s) => HALF + HALF * smooth(body, body + FORK.widen, s));
   const e = trunk.at(trunk.len);
   const branch = (side) => {
-    const p = buildPath([[FORK.bend, FORK.angle * side, 0], [20, 0, 0], [FORK.tunnel, 0, 0]],
+    const p = buildPath([[FORK.bend, FORK.angle * side, 0], [22, 0, 0], [FORK.tunnel, 0, 0]],
       { x: e.x + Math.cos(e.h) * HALF * side, z: e.z + Math.sin(e.h) * HALF * side, y: e.y, h: e.h });
     p.mouth = FORK.mouth;
     return p;

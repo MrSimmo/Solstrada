@@ -7,7 +7,7 @@ import {
 import { gritTex, noiseTex } from '../fx/textures.js';
 import { env, headlight, reflected } from './sky.js';
 import { cloudShade, pal, splitSurface } from './ground.js';
-import { DS, FORK, HALF, TUNNEL_IN } from '../track/path.js';
+import { DS, FORK, HALF, SWAP, TUNNEL_IN } from '../track/path.js';
 import { BARRIER_E } from './gen.js';
 
 export const roadLook = { base: uniform(new THREE.Vector3()), lines: uniform(new THREE.Vector3()), dust: uniform(0), lampStep: uniform(38), lampSide: uniform(0) };
@@ -172,14 +172,14 @@ export class Road {
   build(stage, roads, world) {
     this.clear();
     const paths = [[roads.trunk, 'trunk', 0]];
-    if (roads.left) paths.push([roads.left, 'left', roads.split], [roads.right, 'right', roads.split]);
+    if (roads.left) { const o = Math.round(roads.split / 12) * 12; paths.push([roads.left, 'left', o], [roads.right, 'right', o]); } // whole lamp periods, see SWAP
     for (const [path, name, offset] of paths) {
       this.surface(path, name, offset, stage);
       const bar = world.barriers[name];
       for (const side of [-1, 1]) this.barrier(path, side < 0 ? bar.l : bar.r, side);
     }
     if (!stage.first) this.tunnel(roads.trunk, 0, TUNNEL_IN, 1);
-    if (roads.left) { this.tunnel(roads.left, FORK.mouth, roads.left.len, -1); this.tunnel(roads.right, FORK.mouth, roads.right.len, -1); }
+    if (roads.left) { for (const p of [roads.left, roads.right]) this.tunnel(p, FORK.mouth, SWAP.back + TUNNEL_IN, -1); }
   }
 
   surface(path, name, offset, stage) {
