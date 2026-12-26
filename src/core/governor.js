@@ -9,7 +9,7 @@ export class Governor {
 
   sample(dt, active) {
     // Long gaps are tab switches or loads, not slow frames.
-    if (!active || dt > 0.25) { this.reset(); return; }
+    if (this.off || !active || dt >= 0.25) { this.reset(); return; }
     this.sum += dt; this.n++;
     if (this.sum < 1.2) return;
     const fps = this.n / this.sum, g = this.gfx, s = g.dynamicScale;

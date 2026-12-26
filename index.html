@@ -1,5 +1,166 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Solstrada</title><style>html,body{margin:0;height:100%;background:#000}canvas{position:fixed;inset:0;width:100%;height:100%}</style>
-<script type="importmap">{ "imports": { "three": "./vendor/three/three.webgpu.js", "three/webgpu": "./vendor/three/three.webgpu.js", "three/tsl": "./vendor/three/three.tsl.js" } }</script>
-</head><body><canvas id="view"></canvas><script type="module" src="./src/dev.js"></script></body></html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+<title>Solstrada</title>
+<meta name="description" content="An arcade road trip. Ten stages, four destinations, a clock and a car radio. Plays offline.">
+<meta name="theme-color" content="#23186b">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Solstrada">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; worker-src 'self' blob:; connect-src 'self' blob:">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./assets/icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./assets/icons/apple-touch-icon.png">
+<link rel="preload" href="./assets/fonts/sansita-swashed-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="./css/main.css">
+<script type="importmap">
+{ "imports": {
+  "three": "./vendor/three/three.webgpu.js",
+  "three/webgpu": "./vendor/three/three.webgpu.js",
+  "three/tsl": "./vendor/three/three.tsl.js"
+} }
+</script>
+</head>
+<body class="title">
+<canvas id="view" aria-label="The road"></canvas>
+
+<div id="hud" class="layer" hidden>
+  <div id="h-top">
+    <div id="h-left">
+      <div id="h-rank" hidden><b>12</b><span>of 12</span></div>
+      <div id="h-stage"></div>
+      <div id="h-bar" class="airmail" role="img" aria-label="Distance through the stage"><i></i></div>
+    </div>
+    <div id="h-clock"><b>0</b><span id="h-add"></span></div>
+    <div id="h-right">
+      <button id="b-pause" class="round" aria-label="Pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z"/></svg></button>
+      <div id="h-score"><b>0</b><span id="h-combo"></span></div>
+    </div>
+  </div>
+  <div id="h-fork" hidden><span class="l"></span><span class="r"></span></div>
+  <div id="h-big" aria-live="polite"></div>
+  <div id="h-award" aria-live="polite"></div>
+  <div id="h-hint"></div>
+  <div id="h-speed"><div><b>0</b><span id="h-unit">km/h</span></div><div id="h-turbo" role="img" aria-label="Turbo"><i></i></div></div>
+  <div id="h-song"></div>
+</div>
+
+<div id="touch" class="layer" hidden>
+  <div id="t-steer"><div id="t-pad"><i></i></div></div>
+  <button id="t-brake" aria-label="Brake and drift"><span>Brake</span></button>
+  <button id="t-turbo" aria-label="Turbo"><span>Turbo</span></button>
+</div>
+
+<div id="frame" aria-hidden="true"></div>
+
+<main id="screens">
+  <section id="s-title" hidden>
+    <h1 class="mark letter">Solstrada</h1>
+    <nav aria-label="Main menu">
+      <button class="line" data-go="race">Rival race</button>
+      <button class="line" data-go="open">Open road</button>
+      <button class="line" data-go="garage">Garage</button>
+      <button class="line" data-go="cards">Postcards</button>
+      <button class="line" data-go="settings">Settings</button>
+      <button class="line" id="b-install" hidden>Install</button>
+    </nav>
+    <button class="stamp big" data-go="tour"><span>Start the tour</span></button>
+  </section>
+
+  <section id="s-tour" class="back" hidden>
+    <div class="half">
+      <h2>Grand Tour</h2>
+      <p>Four stages, and a fork after each of the first three. Reach every checkpoint before the clock runs out. Ten places to see, four places to end up.</p>
+      <div class="map" id="tour-map"></div>
+    </div>
+    <div class="half">
+      <h3>How hard?</h3>
+      <div class="picks" id="tour-level" role="radiogroup" aria-label="Difficulty"></div>
+      <h3>Pick a song</h3>
+      <div class="songs" role="radiogroup" aria-label="Car radio"></div>
+      <div class="row"><button class="stamp" id="b-tour"><span>Drive</span></button><button class="line" data-go="title">Back</button></div>
+    </div>
+  </section>
+
+  <section id="s-race" class="back" hidden>
+    <div class="half wide">
+      <h2>Rival race</h2>
+      <div class="stamps" id="race-stages" role="radiogroup" aria-label="Stages"></div>
+    </div>
+    <div class="half">
+      <div id="race-info"></div>
+      <h3>How hard?</h3>
+      <div class="picks" id="race-level" role="radiogroup" aria-label="Difficulty"></div>
+      <div class="row"><button class="stamp" id="b-race"><span>Race</span></button><button class="line" data-go="title">Back</button></div>
+    </div>
+  </section>
+
+  <section id="s-open" class="back" hidden>
+    <div class="half">
+      <h2>Open road</h2>
+      <p>No clock, no rivals and no finish. Every fork leads somewhere, for as long as you like.</p>
+      <h3>Where to first?</h3>
+      <div class="stamps small" id="open-stages" role="radiogroup" aria-label="First stage"></div>
+    </div>
+    <div class="half">
+      <h3>Pick a song</h3>
+      <div class="songs" role="radiogroup" aria-label="Car radio"></div>
+      <div class="row"><button class="stamp" id="b-open"><span>Drive</span></button><button class="line" data-go="title">Back</button></div>
+    </div>
+  </section>
+
+  <section id="s-garage" hidden>
+    <div id="garage-panel">
+      <h2 id="car-name"></h2>
+      <p id="car-note"></p>
+      <dl id="car-stats"></dl>
+      <div class="picks" id="car-pick" role="radiogroup" aria-label="Car"></div>
+      <div id="paints" role="radiogroup" aria-label="Paint"></div>
+      <div class="row"><button class="stamp" data-go="title"><span>Take this one</span></button></div>
+    </div>
+  </section>
+
+  <section id="s-cards" class="back" hidden>
+    <div class="full">
+      <h2>Postcards</h2>
+      <div id="card-rack"></div>
+      <div class="row"><button class="line" data-go="title">Back</button></div>
+    </div>
+  </section>
+
+  <section id="s-settings" class="back" hidden>
+    <div class="half" id="set-a"></div>
+    <div class="half" id="set-b"></div>
+  </section>
+
+  <section id="s-pause" class="back narrow" hidden>
+    <div class="full">
+      <h2>Paused</h2>
+      <div class="row stack"><button class="stamp" id="p-resume"><span>Keep driving</span></button><button class="line" id="p-restart">Start again</button><button class="line" id="p-settings">Settings</button><button class="line" id="p-quit">Back to title</button></div>
+      <dl id="p-keys"></dl>
+    </div>
+  </section>
+
+  <section id="s-front" hidden>
+    <figure><img alt="" id="front-img"><figcaption class="letter" id="front-text"></figcaption></figure>
+    <button class="stamp" id="b-flip"><span>Turn it over</span></button>
+  </section>
+
+  <section id="s-results" class="back" hidden></section>
+</main>
+
+<div id="veil"></div>
+<div id="boot">
+  <div class="mark letter" aria-hidden="true">Solstrada</div>
+  <div class="airmail" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100"><i></i></div>
+  <p id="boot-text">Packing the car</p>
+</div>
+<div id="update" hidden><span>A new version is ready.</span><button class="line" id="b-update">Restart now</button></div>
+
+<script src="./src/boot-guard.js"></script>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>

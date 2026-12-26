@@ -23,7 +23,7 @@ for (let i = 0; i < jobs.length; i += 4) await Promise.all(jobs.slice(i, i + 4).
   } catch (e) { logs.push('stopped: ' + e.message.slice(0, 400)); }
   await page.screenshot({ path: out });
   console.log(out.split('/').pop(), res === undefined || res === '' ? '' : JSON.stringify(res));
-  if (logs.length) console.log([...new Set(logs)].slice(0, 6).join('\n'));
+  if (logs.length) console.log([...new Set(logs)].slice(0, 4).map((l) => l.split('\n').slice(0, 5).join('\n')).join('\n'));
   await ctx.close();
 }));
 await browser.close();
