@@ -148,7 +148,8 @@ export class Game {
   onFork(side) {
     if (this.stage.race || this.mode === 'title') return;
     const id = nextStage(this.stage.id, side), token = this.token, box = { id, ready: null }; this.next = box; this.world.setExit(id); this.say('forkTaken', { id });
-    this.world.prepare(id, this.mode === 'open' ? { endless: true } : {}).then((d) => { if (this.token !== token || this.next !== box) this.world.drop(d); else box.ready = d; }).catch((e) => { if (this.token === token) this.say('fault', { message: e.message }); });
+    // If building it fails, try again: the tunnel simply goes on until it works.
+    const build = (tries) => this.world.prepare(id, this.mode === 'open' ? { endless: true } : {}).then((d) => { if (this.token !== token || this.next !== box) this.world.drop(d); else box.ready = d; }).catch((e) => { if (this.token !== token || this.next !== box) return; if (tries > 0) setTimeout(() => build(tries - 1), 800); else this.say('fault', { message: e.message }); }); build(3);
   }
   // The tunnel is as long as it needs to be: until the next stage is ready the car moves back by
   // whole lamp spacings, which looks like more tunnel.

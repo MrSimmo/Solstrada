@@ -11,6 +11,8 @@ export class Input {
     this.onPause = this.onMenu = this.onDevice = this.onAny = this.onCommand = () => {};
     addEventListener('keydown', (e) => this.key(e, true)); addEventListener('keyup', (e) => this.key(e, false)); addEventListener('blur', () => this.release());
     addEventListener('pointerdown', (e) => { this.onAny(); if (e.pointerType === 'touch') this.setDevice('touch'); }, { capture: true });
+    // iOS counts lifting a finger, not putting it down, as permission to play sound.
+    for (const t of ['pointerup', 'touchend', 'click']) addEventListener(t, () => this.onAny(), { capture: true, passive: true });
     this.tiltHandler = (e) => this.onTilt(e);
   }
   setDevice(d) { if (d !== this.device) { this.device = d; this.onDevice(d); } }

@@ -41,7 +41,8 @@ export class StageWorld {
 
   // Prepares a stage without showing it. `rush` builds it in one go, for loading screens.
   async prepare(id, { rush = false, ...opts } = {}) {
-    const [data] = await Promise.all([this.generate(id, opts), this.atmo.preload(id)]), stage = variant(id, opts), roads = buildRoads(stage), tick = rush ? async () => {} : () => new Promise((r) => requestAnimationFrame(r));
+    // A stage without its clouds is still a stage, so a missing picture only earns a warning.
+    const [data] = await Promise.all([this.generate(id, opts), this.atmo.preload(id).catch((e) => console.warn(e.message))]), stage = variant(id, opts), roads = buildRoads(stage), tick = rush ? async () => {} : () => new Promise((r) => requestAnimationFrame(r));
     const ground = new Ground(this.groundMat), road = new Road(this.tier, this.kit), flora = new Flora(this.tier, this.flora), signs = new Signs(road), group = new THREE.Group();
     await tick(); ground.build(data); await tick();
     for (const _ of road.build(stage, roads, data)) await tick();
