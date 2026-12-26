@@ -41,7 +41,7 @@ export const skyColor = Fn(([dir]) => {
 const cloudUV = (dir) => {
   const t = atan(dir.x, dir.z.negate()).div(Math.PI).toVar();
   const el = asin(saturate(dir.y));
-  return vec2(t.mul(1.5).sub(t.mul(t).mul(t).mul(0.5)).mul(0.5).add(0.5), sqrt(el.div(Math.PI / 2)));
+  return vec2(t.mul(1.5).sub(t.mul(t).mul(t).mul(0.5)).mul(0.5).add(0.5), sqrt(el.div(Math.PI / 2)).oneMinus()); // the picture's first row is overhead
 };
 // Lays clouds over a sky colour. `lod` blurs them for rough reflections.
 export const withClouds = Fn(([col, dir, lod]) => {
@@ -155,7 +155,7 @@ export class Atmosphere {
     const res = await fetch(new URL(`../../assets/sky/${name}.jpg`, import.meta.url));
     if (!res.ok) throw new Error(`Could not load the sky for ${id}: ${res.status}`);
     const blob = await res.blob(), w = this.tier.sky;
-    const bmp = await createImageBitmap(blob, w < 4096 ? { imageOrientation: 'flipY', resizeWidth: w, resizeHeight: w * 768 / 4096, resizeQuality: 'high' } : { imageOrientation: 'flipY' });
+    const bmp = await createImageBitmap(blob, ...(w < 4096 ? [{ resizeWidth: w, resizeHeight: w * 768 / 4096, resizeQuality: 'high' }] : []));
     const t = new THREE.Texture(bmp); t.flipY = false; t.colorSpace = THREE.NoColorSpace; t.wrapS = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.needsUpdate = true;
     this.skies.set(name, t);
   }
