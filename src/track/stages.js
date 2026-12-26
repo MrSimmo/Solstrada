@@ -59,5 +59,8 @@ for (const id in STAGES) STAGES[id].id = id;
 export const ORDER = Object.keys(STAGES);
 export const START = 'cala';
 export const at = (row, col) => ORDER.find((id) => STAGES[id].row === row && STAGES[id].col === col);
-// Fork choices: left keeps the column, right moves one across.
-export const nextStage = (id, side) => { const s = STAGES[id]; return s.goal ? START : at(s.row + 1, s.col + (side > 0 ? 1 : 0)); };
+// Variants: `endless` gives every stage a fork and an entry tunnel (Open Road); `race` ends the
+// stage at a finish line even where the tour would go on.
+export const variant = (id, { endless = false, race = false } = {}) => { const s = STAGES[id]; return endless ? { ...s, goal: false, first: false, endless } : race ? { ...s, race } : s; };
+// Fork choices: left keeps the column, right moves one across. Open Road starts again from the top.
+export const nextStage = (id, side) => { const s = STAGES[id]; return s.goal ? (side < 0 ? START : 'redgate') : at(s.row + 1, s.col + (side > 0 ? 1 : 0)); };

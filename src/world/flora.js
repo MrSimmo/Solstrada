@@ -17,7 +17,7 @@ const h11 = (x) => fract(sin(x.mul(91.345)).mul(47453.5453));
 function propMaterial(atlas, leafy) {
   const m = new THREE.MeshStandardNodeMaterial(); m.side = THREE.DoubleSide;
   const iA = attribute('iA', 'vec4'), iB = attribute('iB', 'vec4'), aC = attribute('aC', 'vec4'), aK = attribute('aK', 'vec4');
-  const s = sin(iB.x), c = cos(iB.x), spins = aC.w.greaterThan(5.0);
+  const s = sin(iB.x), c = cos(iB.x), spins = aC.w.greaterThan(8.0), hops = aC.w.greaterThan(6.0).and(spins.not());
   m.positionNode = Fn((b) => {
     const p = positionGeometry.toVar();
     // Turbine blades turn about their hub.
@@ -25,7 +25,8 @@ function propMaterial(atlas, leafy) {
     p.assign(select(spins, turned, p));
     p.xz.addAssign(iB.zw.mul(p.y).mul(select(spins, float(0), float(1))));
     p.assign(rotY(p.mul(iA.w), s, c));
-    const flex = select(spins, float(0), aC.w), phase = iA.x.mul(0.07).add(iA.z.mul(0.05)).add(iB.y.mul(6.28));
+    p.y.addAssign(select(hops, abs(sin(time.mul(iB.y.mul(2.5).add(4.2)).add(iB.y.mul(40.0)))).mul(0.24), float(0)));
+    const flex = select(aC.w.greaterThan(5.0), float(0), aC.w), phase = iA.x.mul(0.07).add(iA.z.mul(0.05)).add(iB.y.mul(6.28));
     const gust = sin(time.mul(1.25).add(phase)).mul(0.6).add(sin(time.mul(2.9).add(phase.mul(2.3)).add(p.y)).mul(0.28)).add(0.35);
     p.x.addAssign(gust.mul(flex).mul(env.wind).mul(0.30).mul(iA.w)); p.z.addAssign(gust.mul(flex).mul(env.wind).mul(0.13)); p.y.subAssign(gust.mul(flex).mul(env.wind).mul(0.05));
     p.addAssign(iA.xyz);
@@ -90,8 +91,10 @@ function towerMaterial(tier) {
 }
 
 export class Flora {
-  constructor(tier) {
+  // `kit`: another instance to share models and materials with.
+  constructor(tier, kit = null) {
     this.tier = tier; this.group = new THREE.Group(); this.sets = [];
+    if (kit) { for (const k of ['atlas', 'leafy', 'solid', 'tower', 'geo']) this[k] = kit[k]; return; }
     this.atlas = leafAtlas();
     this.leafy = propMaterial(this.atlas, true); this.solid = propMaterial(this.atlas, false); this.tower = towerMaterial(tier);
     this.geo = new Map();
@@ -112,7 +115,7 @@ export class Flora {
     return out;
   }
 
-  build(world) {
+  *build(world) {
     this.clear();
     for (const sp in world.scatter) {
       const data = world.scatter[sp], n = data.length / 8, L = this.levels(sp);
@@ -126,7 +129,7 @@ export class Flora {
         const mesh = new THREE.Mesh(q, L.material); mesh.frustumCulled = false; mesh.castShadow = i < 2 || L.lods.length < 3; mesh.receiveShadow = true; mesh.matrixAutoUpdate = false;
         this.group.add(mesh); set.meshes.push({ mesh, a, b, count: 0 });
       });
-      this.sets.push(set);
+      this.sets.push(set); yield;
     }
   }
 

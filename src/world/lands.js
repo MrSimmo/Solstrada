@@ -13,7 +13,7 @@ const terrace = (t, n, sharp = 0.75) => { const f = t * n, i = Math.floor(f); re
 
 function seaSide(c, o) {
   const { s, e, x, z, ry } = c, sd = o.seed;
-  const cape = smooth(0.0, 0.62, noise2(s / 430, 3.3, sd));
+  const cape = smooth(o.capes ?? 0.0, 0.75, noise2(s / 430, 3.3, sd));
   const shore = o.near + cape * o.cape + noise2(s / 55, 9.1, sd) * o.near * 0.35;
   const knoll = cape * o.knoll * smooth(8, 60, e) * (0.6 + 0.4 * noise2(x / 40, z / 40, sd + 4));
   const top = ry - 0.4 + knoll + noise2(x / 18, z / 18, sd + 5) * 0.7 * smooth(2, 12, e);
@@ -28,7 +28,7 @@ function seaSide(c, o) {
 
 export const LANDS = {
   coast(c, sd) {
-    if (c.side > 0) return seaSide(c, { seed: sd, near: 30, cape: 150, knoll: 16, edge: 0.42, rough: 5, rocky: 1, sandy: 1, grass: 0.85 });
+    if (c.side > 0) return seaSide(c, { seed: sd, near: 21, cape: 120, capes: 0.30, knoll: 9, edge: 0.34, rough: 5, rocky: 1, sandy: 1, grass: 0.85 });
     const { e, x, z, ry, s } = c;
     // A limestone cutting on the inland side where the hill comes close.
     const cut = smooth(-0.15, 0.35, noise2(s / 190, 1.7, sd + 2));
@@ -39,14 +39,14 @@ export const LANDS = {
     return ry + wall + hills + fbm(x / 22, z / 22, oct(22, e, 3), sd + 3) * 1.6 * smooth(4, 30, e);
   },
   bay(c, sd) {
-    if (c.side < 0) return seaSide(c, { seed: sd, near: 34, cape: 60, knoll: 3, edge: 0.18, rough: 1.2, rocky: 0.25, sandy: 1, grass: 0.8 });
+    if (c.side < 0) return seaSide(c, { seed: sd, near: 24, cape: 60, capes: 0.25, knoll: 3, edge: 0.16, rough: 1.2, rocky: 0.25, sandy: 1, grass: 0.8 });
     const { e, x, z, ry } = c;
     c.rock = smooth(0.5, 0.85, ridge(x / 80, z / 80, oct(80, e, 3), sd + 8)) * 0.5 * smooth(30, 90, e);
     c.grass = 1 - c.rock;
     return ry + smooth(10, 240, e) * (18 + 70 * ridge(x / 600, z / 600, oct(600, e, 4), sd)) + fbm(x / 60, z / 60, oct(60, e, 3), sd + 1) * 5 * smooth(6, 60, e);
   },
   moor(c, sd) {
-    if (c.side > 0) { const h = seaSide(c, { seed: sd, near: 26, cape: 90, knoll: 12, edge: 0.55, rough: 9, rocky: 1, sandy: 0.15, grass: 1 }); return h; }
+    if (c.side > 0) { const h = seaSide(c, { seed: sd, near: 22, cape: 90, capes: 0.2, knoll: 9, edge: 0.5, rough: 9, rocky: 1, sandy: 0.15, grass: 1 }); return h; }
     const { e, x, z, ry } = c;
     const crag = smooth(0.5, 0.75, ridge(x / 130, z / 130, oct(130, e, 4), sd + 8)) * smooth(14, 60, e);
     c.rock = crag; c.grass = 1 - crag;

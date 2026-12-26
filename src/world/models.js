@@ -310,6 +310,13 @@ function spire(lod) { const b = new B(49), R = b.R, c = [0.30, 0.34, 0.40]; for 
 function log(lod) { const b = new B(51), n = lod ? 6 : 12; b.tube([V(-3.6, 0.42, 0), V(0, 0.46, 0.1), V(3.6, 0.40, 0)], [0.50, 0.46, 0.40], n, (t) => [0.13 + 0.03 * Math.sin(t * 40), 0.10, 0.065]); for (const s of [-1, 1]) { const o = b.v(V(s * 3.6, 0.41, 0), V(s, 0, 0), [0.42, 0.28, 0.16]), r = []; for (let k = 0; k <= n; k++) { const a = k / n * TAU; r.push(b.v(V(s * 3.6, 0.41 + Math.sin(a) * 0.45, Math.cos(a) * 0.45), V(s, 0, 0), [0.32, 0.20, 0.11])); } for (let k = 0; k < n; k++) b.tri(o, r[k], r[k + 1]); } if (!lod) b.crown(V(0.5, 0.85, 0), V(2.4, 0.16, 0.42), 16, 0.6, CELL.leaf, [[0.05, 0.10, 0.02], [0.10, 0.17, 0.03]], { flex: 0.03 }); return b.done(); }
 function bale(lod) { const b = new B(53), n = lod ? 8 : 18, c = [0.62, 0.46, 0.18]; let pr = null; for (let i = 0; i <= n; i++) { const a = i / n * TAU, d = V(0, Math.cos(a), Math.sin(a)), row = [-0.62, 0.62].map((x) => b.v(V(x, 0.74 + d.y * 0.78, d.z * 0.78), d, c.map((v) => v * (0.85 + 0.25 * (i & 1))))); if (pr) b.quad(pr[0], pr[1], row[1], row[0]); pr = row; } for (const s of [-1, 1]) { const o = b.v(V(s * 0.62, 0.74, 0), V(s, 0, 0), c.map((v) => v * 0.7)); let p = null; for (let i = 0; i <= n; i++) { const a = i / n * TAU, q = b.v(V(s * 0.62, 0.74 + Math.cos(a) * 0.78, Math.sin(a) * 0.78), V(s, 0, 0), c); if (p !== null) b.tri(o, p, q); p = q; } } return b.done(); }
 
+// A spectator. Values of 7 in the bend channel mean "hops", like the turbine's 9.
+function fan(shirt, legs) {
+  const b = new B(61), skin = [0.55, 0.34, 0.23], hair = [0.07, 0.045, 0.03]; b.tube([V(-0.09, 0, 0), V(-0.09, 0.82, 0)], [0.075, 0.085], 5, legs); b.tube([V(0.09, 0, 0), V(0.09, 0.82, 0)], [0.075, 0.085], 5, legs);
+  b.blob(V(0, 1.10, 0), V(0.21, 0.34, 0.14), 1, () => 1, () => shirt); b.blob(V(0, 1.60, 0), V(0.105, 0.13, 0.115), 1, () => 1, (n) => (n.y > 0.25 || n.z < -0.2 ? hair : skin));
+  for (const s of [-1, 1]) b.tube([V(s * 0.20, 1.32, 0), V(s * 0.36, 1.55, 0.05), V(s * 0.30, 1.92, 0.05)], [0.055, 0.045, 0.04], 4, (t) => (t < 0.4 ? shirt : skin)); const g = b.done(), c = g.attributes.aC.array; for (let i = 3; i < c.length; i += 4) c[i] = 7; return g;
+}
+
 // name → [detail levels], how far each level reaches (metres, before the tier scales it), draw limit
 const green = { olive: [[0.125, 0.145, 0.075], [0.255, 0.275, 0.155]], oak: [[0.055, 0.105, 0.022], [0.155, 0.220, 0.048]], pine: [[0.055, 0.100, 0.028], [0.140, 0.200, 0.052]], bush: [[0.070, 0.115, 0.028], [0.185, 0.225, 0.062]] };
 export const MODELS = {
@@ -353,5 +360,6 @@ export const MODELS = {
   lamp: { make: () => lamp(false), lod: [], far: 700 },
   lampneon: { make: () => lamp(true), lod: [], far: 700 },
   snowpole: { make: snowpole, lod: [], far: 380 },
+  fan0: { make: () => fan([0.80, 0.07, 0.05], [0.05, 0.09, 0.22]), lod: [], far: 260 }, fan1: { make: () => fan([0.86, 0.85, 0.80], [0.30, 0.24, 0.16]), lod: [], far: 260 }, fan2: { make: () => fan([0.02, 0.38, 0.44], [0.62, 0.60, 0.55]), lod: [], far: 260 }, fan3: { make: () => fan([0.92, 0.55, 0.05], [0.06, 0.06, 0.08]), lod: [], far: 260 },
   turbine: { make: turbine, lod: [200], far: 1300 },
 };

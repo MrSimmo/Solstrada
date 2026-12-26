@@ -156,9 +156,10 @@ export function atRoad(path, s, d, y = 0, yaw = 0, out = M) {
 }
 
 export class Road {
-  constructor(tier) {
+  // `kit`: another road to share materials with.
+  constructor(tier, kit = null) {
     this.tier = tier; this.group = new THREE.Group();
-    this.material = roadMaterial(tier); this.fixtures = fixtureMaterial();
+    this.material = kit ? kit.material : roadMaterial(tier); this.fixtures = kit ? kit.fixtures : fixtureMaterial();
     this.meshes = [];
   }
 
@@ -169,14 +170,15 @@ export class Road {
     return m;
   }
 
-  build(stage, roads, world) {
+  // Yields between parts so the caller can spread the work over frames.
+  *build(stage, roads, world) {
     this.clear();
     const paths = [[roads.trunk, 'trunk', 0]];
     if (roads.left) { const o = Math.round(roads.split / 12) * 12; paths.push([roads.left, 'left', o], [roads.right, 'right', o]); } // whole lamp periods, see SWAP
     for (const [path, name, offset] of paths) {
-      this.surface(path, name, offset, stage);
+      this.surface(path, name, offset, stage); yield;
       const bar = world.barriers[name];
-      for (const side of [-1, 1]) this.barrier(path, side < 0 ? bar.l : bar.r, side);
+      for (const side of [-1, 1]) yield* this.barrier(path, side < 0 ? bar.l : bar.r, side);
     }
     if (!stage.first) this.tunnel(roads.trunk, 0, TUNNEL_IN, 1);
     if (roads.left) { for (const p of [roads.left, roads.right]) this.tunnel(p, FORK.mouth, SWAP.back + TUNNEL_IN, -1); }
@@ -210,13 +212,13 @@ export class Road {
     }
   }
 
-  barrier(path, flags, side) {
-    let i = 0;
+  *barrier(path, flags, side) {
+    let i = 0, n = 0;
     while (i < path.n) {
       if (!flags[i]) { i++; continue; }
       let j = i; while (j < path.n && flags[j]) j++;
       const kind = flags[i];
-      for (let a = i; a < j - 1; a += 60) this.barrierPiece(path, a * DS, Math.min(j - 1, a + 60) * DS, side, kind, a === i, a + 60 >= j - 1);
+      for (let a = i; a < j - 1; a += 60) { this.barrierPiece(path, a * DS, Math.min(j - 1, a + 60) * DS, side, kind); if (++n % 4 === 0) yield; }
       i = j;
     }
   }

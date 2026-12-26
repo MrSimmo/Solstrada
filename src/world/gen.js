@@ -6,15 +6,15 @@
 // exactly once and there is nothing to stitch.
 import { clamp, lerp, noise2, rng, smooth } from '../core/math.js';
 import { buildRoads, FORK, HALF, TUNNEL_IN } from '../track/path.js';
-import { STAGES } from '../track/stages.js';
+import { variant } from '../track/stages.js';
 import { BARRIER, inland, LANDS, SCATTER } from './lands.js';
 
 export const DZ = 3, CHUNK = 32, BAND = 128, BAND_STEP = 1.5;
 export const BARRIER_E = 1.15;
 const REACH = 860;
 
-export function generate(id, { cols = 113 } = {}) {
-  const stage = STAGES[id], roads = buildRoads(stage), { trunk, left, right, split } = roads;
+export function generate(id, { cols = 113, endless = false, race = false } = {}) {
+  const stage = variant(id, { endless, race }), roads = buildRoads(stage), { trunk, left, right, split } = roads;
   const land = LANDS[stage.land], seed = stage.seed, R = rng(seed * 7919);
   const branches = left ? [left, right] : null;
 
@@ -306,6 +306,11 @@ export function generate(id, { cols = 113 } = {}) {
     },
   };
   for (const rule of SCATTER[stage.land]) for (const seg of segments) kinds[rule.kind](rule, seg);
+
+  // People line the start and the finish.
+  const crowd = (s0, s1, n) => { for (let i = 0; i < n; i++) { const s = s0 + R() * (s1 - s0), side = R() < 0.5 ? -1 : 1; trunk.at(s, Q); const w = world(segments[0], s, side * (Q.hw + (kind === 4 || kind === 5 ? 1.9 : 2.6) + R() ** 1.7 * (kind === 5 ? 0.6 : 4.2))), g = gridAt(w.x, w.z, G); if (g.up < 0.6 || g.y < P.y - 30) continue; put('fan' + ((R() * 4) | 0), w.x, kind === 5 ? Math.max(g.y, Q.y - 0.2) : g.y, w.z, 0.92 + R() * 0.16, -Q.h + (side > 0 ? -1 : 1) * 1.57 + (R() - 0.5), R(), 0, 0); } };
+  if (stage.first) crowd(168, 268, 170);
+  if (roads.finish) crowd(roads.finish - 70, roads.finish + 90, 320);
 
   // Sort props along the road, so drawing can take a contiguous slice.
   const scatter = {};
