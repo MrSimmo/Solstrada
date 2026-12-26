@@ -1,0 +1,30 @@
+// Temporary harness while the world is being built.
+import * as THREE from 'three/webgpu';
+import { Gfx } from './core/gfx.js';
+import { detectTier } from './core/quality.js';
+import { Atmosphere, env } from './world/sky.js';
+import { Ground, groundMaterial, setPalette } from './world/ground.js';
+import { Water } from './world/water.js';
+import { Road, setRoadLook } from './world/road.js';
+import { STAGES } from './track/stages.js';
+import { buildRoads } from './track/path.js';
+import { generate } from './world/gen.js';
+const Q = new URLSearchParams(location.search), id = Q.get('stage') || 'cala';
+const gfx = new Gfx(document.getElementById('view')); await gfx.init({ forceWebGL: Q.has('webgl') });
+gfx.setTier(Q.get('tier') || detectTier(gfx.isWebGPU));
+const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(64, innerWidth / innerHeight, 0.25, 9000);
+const atmo = new Atmosphere(scene, gfx.tier); await atmo.preload(id); const look = atmo.set(id);
+const stage = STAGES[id], roads = buildRoads(stage), world = generate(id, { cols: gfx.tier.cols });
+setPalette(look, ['coast', 'bay', 'moor', 'marsh', 'salt', 'city'].includes(stage.land)); setRoadLook(look, stage);
+env.tunnelLight.value.set(1, 0.55, 0.2).multiplyScalar(1.6);
+const ground = new Ground(groundMaterial()); ground.build(world); scene.add(ground.group);
+const road = new Road(gfx.tier); road.build(stage, roads, world); scene.add(road.group);
+const water = new Water(gfx.tier); if (stage.land !== 'canyon' && stage.land !== 'hills' && stage.land !== 'forest' && stage.land !== 'alpine') scene.add(water.mesh);
+gfx.applyLook(look); gfx.buildPipeline(scene, camera); gfx.resize(innerWidth, innerHeight);
+const place = (s, d = 0, y = 2.4, yaw = 0, pitch = -0.04, path = roads.trunk) => { const p = path.at(s, {}); camera.position.set(p.x + Math.cos(p.h) * d, p.y + y, p.z + Math.sin(p.h) * d); camera.rotation.set(pitch, -p.h + yaw, 0, 'YXZ'); camera.updateMatrixWorld(); };
+window.dev = { gfx, scene, camera, atmo, roads, world, place, env, THREE };
+place(+(Q.get('s') || 300));
+let n = 0; gfx.renderer.setAnimationLoop(() => {
+  ground.update(camera.position.z, gfx.tier.view); road.update(camera.position.z, gfx.tier.view); water.update(camera.position);
+  atmo.follow(camera.position); gfx.updateSun(env.sunDir.value); gfx.render(); if (++n === 3) window.__booted = true;
+});

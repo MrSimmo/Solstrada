@@ -1,0 +1,13 @@
+{
+  "name": "solstrada",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Offline-first 3D arcade road racer",
+  "type": "module",
+  "scripts": {
+    "start": "node tools/serve.mjs",
+    "lan": "node tools/serve.mjs --lan",
+    "sw": "node tools/build-sw.mjs",
+    "test": "playwright test"
+  }
+}
