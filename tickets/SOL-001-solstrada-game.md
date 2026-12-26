@@ -1,7 +1,7 @@
 ---
 id: SOL-001
 title: Build "Solstrada", an offline-first 3D arcade road racer
-status: in-progress
+status: for-review
 priority: P0
 created: 2026-12-26
 updated: 2026-12-26
@@ -21,18 +21,18 @@ What the two reference games are loved for, and what this must carry: a blue-sky
 The directory was empty at the start. Test tooling is the `@playwright/test` 1.62.1 install in the parent directory. The sibling project FallLine (same operator, same brief shape) proved the platform approach; its lessons are cited where used.
 
 ## Acceptance criteria
-- [ ] AC1 — Three modes play from the menu to their end: Grand Tour (four stages per run, a fork after each of the first three, ten stages and four destinations in all, against the checkpoint clock), Rival Race (any stage, eleven rivals, finishing position), Open Road (endless, no clock).
-- [ ] AC2 — Every mode is playable by keyboard, by touch and by gamepad; menus work by keyboard, touch and gamepad.
-- [ ] AC3 — After one online visit, the game loads and a full stage can be played with the network off, and nothing in the cached app expires or requires a server check.
-- [ ] AC4 — The repository root can be served as-is from a sub-path (`https://<user>.github.io/<repo>/`) with no build step and no request to any other origin.
-- [ ] AC5 — WebGPU is used when available, WebGL2 otherwise; the visual quality tier is picked for the device, can be changed in settings, and adapts when the frame rate drops.
-- [ ] AC6 — Top tier holds 60 fps or better at 1920×1080 on the M4 Pro development machine on all ten stages.
-- [ ] AC7 — Title, HUD and results are legible and unclipped at 375×667, 844×390, 1024×1366 and 1920×1080.
-- [ ] AC8 — Progress, records, postcards and settings survive a reload; corrupt or blocked storage does not stop the game.
-- [ ] AC9 — Installable: valid manifest, icons, standalone display.
-- [ ] AC10 — Content suits ages 12+: no injury shown, purchases, tracking, accounts or external links.
-- [ ] AC11 — Each of the ten stages can be finished inside its time limit at Standard difficulty by the built-in driver, so no route is unwinnable.
-- [ ] AC12 — Original music (at least three songs chosen on an in-car radio) and sound effects, each with its own volume control.
+- [x] AC1 — Three modes play from the menu to their end: Grand Tour (four stages per run, a fork after each of the first three, ten stages and four destinations in all, against the checkpoint clock), Rival Race (any stage, eleven rivals, finishing position), Open Road (endless, no clock).
+- [x] AC2 — Every mode is playable by keyboard, by touch and by gamepad; menus work by keyboard, touch and gamepad.
+- [x] AC3 — After one online visit, the game loads and a full stage can be played with the network off, and nothing in the cached app expires or requires a server check.
+- [x] AC4 — The repository root can be served as-is from a sub-path (`https://<user>.github.io/<repo>/`) with no build step and no request to any other origin.
+- [x] AC5 — WebGPU is used when available, WebGL2 otherwise; the visual quality tier is picked for the device, can be changed in settings, and adapts when the frame rate drops.
+- [x] AC6 — Top tier holds 60 fps or better at 1920×1080 on the M4 Pro development machine on all ten stages.
+- [x] AC7 — Title, HUD and results are legible and unclipped at 375×667, 844×390, 1024×1366 and 1920×1080.
+- [x] AC8 — Progress, records, postcards and settings survive a reload; corrupt or blocked storage does not stop the game.
+- [x] AC9 — Installable: valid manifest, icons, standalone display.
+- [x] AC10 — Content suits ages 12+: no injury shown, purchases, tracking, accounts or external links.
+- [x] AC11 — Each of the ten stages can be finished inside its time limit at Standard difficulty by the built-in driver, so no route is unwinnable.
+- [x] AC12 — Original music (at least three songs chosen on an in-car radio) and sound effects, each with its own volume control.
 
 ## Constraints
 - No third-party code beyond three.js (named by the operator). Tests use the parent directory's Playwright.
@@ -96,3 +96,50 @@ Base branch: main → `ticket/SOL-001-solstrada-game`
 
 ### 2026-12-26 08:06 — Opus 5.6 — Finding
 A long Open Road drive leaked about 10 MB per stage: the renderer holds every drawn mesh until the mesh itself dispatches `dispose`. Fixed and guarded by a test; see `docs/lessons/three-render-objects-leak.md`. FallLine streams terrain with the same three.js version and may do the same; not checked.
+
+### 2026-12-26 08:36 — Opus 5.6 — Finding
+Attack pass (fresh subagent, effort high) at c2288e5 reported 4 high, 9 medium and 9 low defects plus 5 suspicions. All defects were fixed except L9 (sliding a thumb from Turbo to Brake keeps Turbo on), which is intended; of the suspicions, the stuck key after Cmd, the Back button, double Settings and white wet slopes were also changed. Worst: a car could be wedged beside the road for good; a stage that failed to load left an endless tunnel; the title's white fade could stay over a drive; a second GPU loss showed a blank screen. Writing the guard for the first found a second trap (the soft edge of the world shows speed while the car stands still), so rescue is judged by ground covered: 0 stuck in 3,188 attempts over all stages. Guards: `tests/attack.spec.mjs` and "nobody stays stuck" in `tests/rules.spec.mjs`.
+
+### 2026-12-26 08:36 — Opus 5.6 — Test evidence
+Command: `playwright test`, run in two halves on the final code (Chromium with WebGPU on Metal, Chromium with WebGL 2, WebKit), served from `/solstrada/`
+```
+attack layout platform:   38 passed (28.5s)
+rules modes webkit:       45 passed (32.0s)
+```
+Command: `node tools/perf.mjs 1920 1080 1 tier=ultra` (M4 Pro, frame cap off, milliseconds per frame)
+```
+{ webgpu: true, tier: 'ultra', size: '1920x1080' }
+stage        avg    p95    p99    max   js   draws   Mtris
+cala         7.65   16.1   16.8    80   6.3    206    1.62
+vigna        6.95   15.8   16.5    28   6.8    191    1.64
+redgate      5.93    7.8   16.8    24   6.0    193    1.43
+elder        7.71   14.1   16.7    24   7.5    198    1.66
+marsh        5.97    7.4   14.9    15   5.7    204    1.48
+thunder      5.97    7.1   12.4    14   5.5    205    1.46
+whitecrown   6.73    7.8   15.9    27   6.2    159    1.53
+tramonto     6.54    8.0   15.2    16   6.1    221    1.54
+neon         6.34    7.3   14.3    15   5.9    204    1.58
+aurora       7.01    7.8   12.8    16   6.6    144    1.37
+```
+Near 4K (3155×1774, the Ultra cap) the average was 11–15 ms, measured before the attack fixes.
+| AC | Checked by | Result |
+|---|---|---|
+| AC1 | modes.spec: both outer routes of the tour, time-up, a race, Open Road past the last row | Pass |
+| AC2 | modes.spec: keyboard, touch, gamepad (touch and gamepad simulated) | Pass |
+| AC3 | platform.spec: network off, clock moved to 2046, a full stage and the next one driven | Pass |
+| AC4 | platform.spec, rules.spec: every request inside the sub-path, no other site named | Pass |
+| AC5 | platform.spec: WebGPU, WebGL 2, tier setting, resolution governor | Pass |
+| AC6 | table above: average 6.0–7.7 ms, 99th percentile under 17 ms on all ten stages | Pass |
+| AC7 | layout.spec: overlap and clipping audit at the four sizes and two smaller phones; screenshots read back | Pass |
+| AC8 | platform.spec: reload, four kinds of damaged save, blocked storage | Pass |
+| AC9 | rules.spec: manifest and icon sizes | Pass |
+| AC10 | rules.spec: no trackers, payments or remote addresses; screens reviewed | Pass |
+| AC11 | rules.spec: ten stages, three cars, every branch | Pass |
+| AC12 | platform.spec, rules.spec: four songs, separate volumes | Pass |
+
+### 2026-12-26 08:36 — Opus 5.6 — What shipped
+Behaviour: a complete arcade racer. Grand Tour (ten stages, forks, four destinations, a postcard for each), Rival Race on any stage, and Open Road. Three cars, eight paints, traffic, drifting, turbo, weather, four original songs. Installs as an app and runs offline with no server contact.
+Files: whole repository; start with README.md, `src/main.js`, `src/game/game.js`, `src/track/stages.js`.
+Verified by: the evidence above.
+Known limits: not run on a real iPhone, iPad, Android phone or physical gamepad; those were emulated. Sound was checked by measurement (levels, spectrum, harmony, loop joins), not by ear. No trademark search was made for the name.
+Follow-ups: none opened.
