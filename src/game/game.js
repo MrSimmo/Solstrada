@@ -23,7 +23,7 @@ export class Game {
     Object.assign(this, { gfx, world, lib, input, audio, store });
     const s = world.scene, t = gfx.tier;
     this.traffic = new Traffic(lib, s); this.parts = new Particles(s, t); this.skids = new Skids(s, t); this.weather = new Weather(s, t); this.cam = new ChaseCamera(world.camera);
-    this.state = 'menu'; this.mode = 'title'; this.paused = false; this.acc = 0; this.t = 0; this.ui = null; this.speedScale = 1; this.flashT = 6; this.P = {}; this.adapt = 1; this.token = 0; this.shot = 0; this.shotT = 0; this.level = 'standard';
+    this.state = 'menu'; this.mode = 'title'; this.paused = false; this.t = 0; this.ui = null; this.speedScale = 1; this.flashT = 6; this.P = {}; this.adapt = 1; this.token = 0; this.shot = 0; this.shotT = 0; this.level = 'standard';
     this.setCar(store.data.car, store.data.paint);
   }
 
@@ -47,15 +47,16 @@ export class Game {
     this.parts.clear(); this.skids.clear(); fx.blur.value = 0; this.blurT = 3;
   }
 
+  clearFade() { this.fading = 0; this.unfade = 0; fx.fade.value = 0; }
   title() {
     this.mode = 'title'; this.state = 'menu'; this.paused = false; this.over = null; this.traffic.clear(); this.pilot = new Pilot(0.94); this.me.reset(300, 1.5, 58); this.traffic.begin(this.world.current, this.route, 0.55); this.traffic.fill = true; this.cam.reset(); this.shotT = 0; this.input.active = false; this.stop = null;
   }
-  garage() { this.mode = 'garage'; this.state = 'menu'; this.paused = false; this.traffic.clear(); this.me.reset(640, 0.6, 0); this.angle = 0.6; this.input.active = false; this.cam.reset(); this.stop = null; }
+  garage() { this.clearFade(); this.mode = 'garage'; this.state = 'menu'; this.paused = false; this.traffic.clear(); this.me.reset(640, 0.6, 0); this.angle = 0.6; this.input.active = false; this.cam.reset(); this.stop = null; }
 
   // mode: 'tour' | 'race' | 'open'
   async start(mode, { stage = START, level = this.store.data.level } = {}) {
     this.level = level; const opts = mode === 'open' ? { endless: true } : mode === 'race' ? { race: true } : {}; this.lastStart = [mode, { stage, level }];
-    if (!(await this.load(stage, opts))) return false;
+    if (!(await this.load(stage, opts))) return false; this.clearFade();
     const m = this.marks, first = this.stage.first, race = mode === 'race'; this.mode = mode; this.paused = false; this.over = null; this.stop = null; this.traffic.clear(); this.cam.reset();
     this.score = { points: 0, combo: 1, comboT: 0, near: 0, pass: 0, drift: 0, air: 0, crashes: 0, top: 0, dist: 0, laps: [] }; this.time = 0; this.stages = 0; this.trail = [stage]; this.route.branch = null; this.rank = race ? RIVALS + 1 : 0;
     const line = m.start ?? 240; this.me.turbo = 0.5; this.me.reset(mode === 'open' ? (first ? 226 : 24) : race ? line - 6 - RIVALS * 7.5 : line - 9, race ? (RIVALS & 1 ? 2.6 : -2.6) : 0, mode === 'open' ? 48 : 0);
@@ -66,22 +67,24 @@ export class Game {
     this.say('start', { mode, stage: this.stage }); return true;
   }
   restart() { return this.start(...this.lastStart); }
-  async quit() { this.token++; this.state = 'menu'; this.over = null; this.input.active = false; await this.load(START); this.title(); }
+  async quit() { this.clearFade(); this.token++; this.state = 'menu'; this.over = null; this.input.active = false; await this.load(START); this.title(); }
 
   // --- each frame -----------------------------------------------------------------------------------
   frame(dt) {
     dt = Math.min(dt, 0.1);
     if (this.paused) dt = 0;
-    const me = this.me; this.t += dt; this.acc += dt * this.speedScale;
+    // Whole steps that exactly fill the frame. A fixed step with a remainder would move the car
+    // twice in one frame and not at all in another on 90, 144 or 240 Hz screens.
+    const me = this.me, n = dt > 0 ? Math.max(1, Math.round(dt * this.speedScale / STEP)) : 0, h = n ? dt * this.speedScale / n : 0; this.t += dt;
     const playing = this.state === 'drive' || this.state === 'count', input = playing && !this.auto ? this.input.read() : null;
     const go = this.state !== 'count' && this.mode !== 'garage';
-    while (this.acc >= STEP) {
-      this.acc -= STEP; let c = input;
+    for (let q = 0; q < n; q++) {
+      let c = input;
       if (!c) c = this.mode === 'garage' ? { x: 0, gas: 0, brake: 1, turbo: false } : this.pilot ? this.pilot.think(me, this.route, this.traffic.near, this.fork || 1) : { x: 0, gas: 0, brake: 0, turbo: false };
-      if (this.state === 'count') { this.revs = damp(this.revs || 0, c.gas ? 0.75 + 0.1 * Math.sin(this.t * 19) : 0.18, 6, STEP); me.rpm = this.revs; c = { x: 0, gas: 0, brake: 1, turbo: false }; }
+      if (this.state === 'count') { this.revs = damp(this.revs || 0, c.gas ? 0.75 + 0.1 * Math.sin(this.t * 19) : 0.18, 6, h); me.rpm = this.revs; c = { x: 0, gas: 0, brake: 1, turbo: false }; }
       if (this.over) c = this.ending(c);
-      me.step(STEP, c, this.route, { wet: env.wet.value, ground: (x, z) => this.world.height(x, z), assist: this.assist() });
-      if (go || this.mode === 'race') this.contacts(STEP);
+      me.step(h, c, this.route, { wet: env.wet.value, ground: (x, z) => this.world.height(x, z), assist: this.assist() });
+      if (go || this.mode === 'race') this.contacts(h);
     }
     if (dt > 0) this.traffic.update(dt * this.speedScale, me, { go, player: !!me });
     this.events();
@@ -142,14 +145,14 @@ export class Game {
     }
     if (onTrunk && w.current.roads.left && !this.stage.race && !this.warned && me.s > w.current.roads.split - 1000) { this.warned = true; for (const s of [-1, 1]) w.atmo.preload(nextStage(this.stage.id, s)).catch(() => {}); }
     if (onTrunk && w.current.roads.left && !this.stage.race && me.s > w.current.roads.split - 470) this.say('forkAhead', { left: nextStage(this.stage.id, -1), right: nextStage(this.stage.id, 1), side: me.d < 0 ? -1 : 1, left_m: w.current.roads.split - me.s });
-    if (this.route.branch && me.s >= SWAP.at) { if (this.next?.ready) this.swap(); else if (me.s > SWAP.at + 84) this.hop(-48); }
+    if (this.route.branch && me.s >= SWAP.at) { if (this.next?.ready && !this.over) this.swap(); else if (me.s > SWAP.at + 84) this.hop(-48); }
   }
 
   onFork(side) {
     if (this.stage.race || this.mode === 'title') return;
     const id = nextStage(this.stage.id, side), token = this.token, box = { id, ready: null }; this.next = box; this.world.setExit(id); this.say('forkTaken', { id });
     // If building it fails, try again: the tunnel simply goes on until it works.
-    const build = (tries) => this.world.prepare(id, this.mode === 'open' ? { endless: true } : {}).then((d) => { if (this.token !== token || this.next !== box) this.world.drop(d); else box.ready = d; }).catch((e) => { if (this.token !== token || this.next !== box) return; if (tries > 0) setTimeout(() => build(tries - 1), 800); else this.say('fault', { message: e.message }); }); build(3);
+    const build = (tries) => this.world.prepare(id, this.mode === 'open' ? { endless: true } : {}).then((d) => { if (this.token !== token || this.next !== box) this.world.drop(d); else box.ready = d; }).catch((e) => { if (this.token !== token || this.next !== box) return; if (tries === 3) this.say('fault', { message: 'The next stage is slow to load.' }); setTimeout(() => build(tries + 1), Math.min(4000, 400 * tries)); }); build(1);
   }
   // The tunnel is as long as it needs to be: until the next stage is ready the car moves back by
   // whole lamp spacings, which looks like more tunnel.
@@ -166,12 +169,12 @@ export class Game {
   finish(won) {
     const s = this.score, laps = [...s.laps, { id: this.stage.id, time: this.time }]; this.over = { won, t: 0, at: this.me.s, shown: false }; this.pilot = new Pilot(0.8); this.input.active = false; this.input.release();
     if (won) { const bonus = this.mode === 'tour' ? Math.floor(this.clock) * POINTS.second + POINTS.goal : 0; s.points += bonus; this.over.bonus = bonus; }
-    const stages = this.stages + (won ? 1 : 0); this.result = { mode: this.mode, won, stage: this.stage, trail: [...this.trail], time: this.time, laps, points: Math.round(s.points), grade: grade(s.points, Math.max(1, this.stages + 1)), rank: this.rank, level: this.level, car: this.car.name, near: s.near, pass: s.pass, drift: s.drift, crashes: s.crashes, top: s.top * 3.6, dist: s.dist, stages, bonus: this.over.bonus || 0, left: Number.isFinite(this.clock) ? this.clock : 0 };
+    const stages = this.stages + (won ? 1 : 0); this.result = { mode: this.mode, won, stage: this.stage, trail: [...this.trail], time: this.time, laps, points: Math.round(s.points), grade: grade(s.points, Math.max(1, this.stages + 1)), close: !won && (this.passed ? this.world.current.roads.finish ?? this.world.current.roads.trunk.len : this.marks.check) - this.me.s < 500, rank: this.rank, level: this.level, car: this.car.name, near: s.near, pass: s.pass, drift: s.drift, crashes: s.crashes, top: s.top * 3.6, dist: s.dist, stages, bonus: this.over.bonus || 0, left: Number.isFinite(this.clock) ? this.clock : 0 };
     this.say(won ? 'finish' : 'timeup', this.result);
   }
   // Bring the car to rest where the finish can be admired.
   ending(c) {
-    const me = this.me, o = this.over, far = o.won ? 175 : 60; if (!o.won) return { x: c.x, gas: 0, brake: o.t > 0.8 ? 0.25 : 0, turbo: false };
+    const me = this.me, o = this.over, far = o.won ? 175 : 60; if (!o.won) return { x: c.x, gas: 0, brake: o.t > 0.8 ? 0.55 : 0, turbo: false };
     const left = o.at + far - me.s, vmax = Math.sqrt(Math.max(0, 2 * 13 * left)); return { x: c.x, gas: me.v < vmax - 4 && me.v < 40 ? 0.6 : 0, brake: me.v > vmax || left < 3 ? 0.55 : 0, turbo: false };
   }
 

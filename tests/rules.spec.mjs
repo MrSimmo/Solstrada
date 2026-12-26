@@ -9,6 +9,7 @@ import { generate } from '../src/world/gen.js';
 import { budget, PACE } from '../src/game/rules.js';
 import { precache } from '../tools/build-sw.mjs';
 import { run } from '../tools/sim.mjs';
+import { Drive, Route } from '../src/game/drive.js';
 
 const root = new URL('..', import.meta.url).pathname.replaceAll('%20', ' ');
 
@@ -29,6 +30,16 @@ for (const id of ORDER) {
       if (STAGES[id].goal && fork < 0) continue; const r = run(id, car, { fork }), [a, b] = budget(id, 'standard'), [c, d] = budget(id, 'expert');
       expect(r.t, `${car} standard`).toBeLessThan(a + b); if (car === 'vela') { expect(r.t, 'expert').toBeLessThan(c + d); expect(Math.abs(r.t - PACE[id][1]), 'pace table is current').toBeLessThan(3); } expect(r.n.crash || 0).toBe(0); expect(r.off).toBeLessThan(1);
     }
+  });
+  test(`${id}: nobody stays stuck beside the road`, () => {
+    // Leave the road, brake to a crawl in the scenery, then try to drive back.
+    const stage = STAGES[id], roads = buildRoads(stage), w = generate(id, { cols: 81 }); let tries = 0;
+    for (let s = 300; s < roads.trunk.len - 700; s += 47) for (const side of [-1, 1]) for (const hold of [1.4, 2.4]) {
+      const c = new Drive('vela'), r = new Route(roads, w.barriers, w.colliders, stage.first), dt = 1 / 120; c.reset(s, 0, 35); tries++;
+      for (let t = 0; t < hold; t += dt) c.step(dt, { x: side, gas: 1, brake: 0, turbo: false }, r); for (let t = 0; t < 4 && c.v > 4; t += dt) c.step(dt, { x: 0, gas: 0, brake: 1, turbo: false }, r);
+      let back = false; for (let t = 0; t < 12 && !back; t += dt) { c.step(dt, { x: -side, gas: 1, brake: 0, turbo: false }, r); back = Math.abs(c.d) < roads.trunk.at(c.s, {}).hw && !c.crash; } expect(back, `left at ${s} to the ${side < 0 ? 'left' : 'right'}, now ${c.s.toFixed(1)}/${c.d.toFixed(1)} at ${c.v.toFixed(1)}`).toBe(true);
+    }
+    expect(tries).toBeGreaterThan(100);
   });
   test(`${id}: the world is sound`, () => {
     for (const opts of [{}, { endless: true }, { race: true }]) {

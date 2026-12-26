@@ -107,7 +107,8 @@ export class Gfx {
         const aoPass = ao(depth, sample((u) => unpackOctahedralToNormal(nTex.sample(u).xy)), camera);
         this.nodes.push(aoPass);
         aoPass.resolutionScale = 0.5; aoPass.radius.value = 1.4; aoPass.scale.value = 1.25; aoPass.samples.value = t.order > 2 ? 14 : 8; aoPass.useTemporalFiltering = t.taa;
-        occ = aoPass.getTextureNode().r;
+        // The outermost pixels have no neighbours to compare with; borrow from just inside.
+        occ = aoPass.getTextureNode().sample(min(max(uv(), vec2(0.022)), vec2(0.978))).r;
       }
       const steps = t.order > 2 ? 34 : 22;
       const node = Fn(() => {
@@ -134,7 +135,8 @@ export class Gfx {
               const q = pos.add(R.mul(tt)), su = getScreenPosition(q, P);
               If(su.x.lessThan(0).or(su.x.greaterThan(1)).or(su.y.lessThan(0)).or(su.y.greaterThan(1)).or(q.z.greaterThan(-0.3)), () => { Break(); });
               const sz = getViewPosition(su, depth.sample(su).r, Pi).z, gap = sz.sub(q.z);
-              If(gap.greaterThan(0.02).and(gap.lessThan(tt.sub(prev).mul(1.7).add(0.5))), () => {
+              // At a glancing angle a ray grazes the very surface it left; mirrors do not reflect mirrors.
+              If(gap.greaterThan(0.02).and(gap.lessThan(tt.sub(prev).mul(1.7).add(0.5))).and(nTex.sample(su).z.lessThan(0.3)), () => {
                 // Halve the last step a few times to land on the surface.
                 const a = prev.toVar(), b = tt.toVar(), hu = su.toVar();
                 Loop({ start: 0, end: 5, name: 'k' }, () => {

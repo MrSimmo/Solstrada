@@ -1,5 +1,6 @@
 // Saved progress. Works in memory only if storage is blocked, full or corrupt.
 import { STAGES } from '../track/stages.js';
+import { SONGS } from '../audio/songs.js';
 const KEY = 'solstrada/save', CARD = 'solstrada/card/', VERSION = 1;
 
 const DEFAULTS = () => ({
@@ -16,7 +17,7 @@ const one = (x, list, d) => (list.includes(x) ? x : d);
 function clean(raw) {
   const d = DEFAULTS(); if (!isObj(raw)) return d;
   d.car = one(raw.car, ['vela', 'kestrel', 'magna'], d.car); d.level = one(raw.level, ['relaxed', 'standard', 'expert'], d.level); d.tier = one(raw.tier, ['auto', 'low', 'medium', 'high', 'ultra'], d.tier); d.units = one(raw.units, ['kmh', 'mph'], d.units);
-  d.paint = num(raw.paint, 0, 0, 7) | 0; d.song = num(raw.song, 0, 0, 9) | 0; d.view = num(raw.view, 0, 0, 2) | 0; for (const k of ['music', 'sound', 'assist']) d[k] = num(raw[k], d[k], 0, 1);
+  d.paint = num(raw.paint, 0, 0, 7) | 0; d.song = num(raw.song, 0, 0, SONGS.length - 1) | 0; d.view = num(raw.view, 0, 0, 2) | 0; for (const k of ['music', 'sound', 'assist']) d[k] = num(raw[k], d[k], 0, 1);
   if (typeof raw.shake === 'boolean') d.shake = raw.shake; d.tilt = raw.tilt === true; d.learned = raw.learned === true; d.metres = num(raw.metres, 0, 0, 1e12); d.points = num(raw.points, 0, 0, 1e12);
   if (isObj(raw.races)) for (const id in STAGES) { const r = raw.races[id]; if (isObj(r)) d.races[id] = { rank: num(r.rank, 12, 1, 12) | 0, time: num(r.time, 0, 0, 1e5) }; }
   if (isObj(raw.tours)) for (const id in STAGES) { const r = raw.tours[id]; if (STAGES[id].goal && isObj(r)) d.tours[id] = { time: num(r.time, 0, 0, 1e5), points: num(r.points, 0, 0, 1e9), grade: one(r.grade, ['S', 'A', 'B', 'C', 'D'], 'D'), date: num(r.date, 0, 0, 1e14) }; }
@@ -29,6 +30,8 @@ export class Store {
     // Another tab saved: take its copy, or this tab would later write an old one over it.
     addEventListener('storage', (e) => { if (e.key === KEY && e.newValue) { try { this.data = clean(JSON.parse(e.newValue)); } catch { /* keep ours */ } } });
   }
+  // Finds out early whether saving works at all, so the player can be told.
+  probe() { this.write(); return this.ok; }
   write() { try { localStorage.setItem(KEY, JSON.stringify(this.data)); this.ok = true; } catch { this.ok = false; } }
   // Postcard pictures are the only large part; if they do not fit, the records still do.
   card(id) { if (this.memory[id]) return this.memory[id]; try { const v = localStorage.getItem(CARD + id); return v && /^data:image\/(jpeg|webp|png);base64,/.test(v) ? v : null; } catch { return null; } }

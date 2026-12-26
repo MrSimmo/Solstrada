@@ -6,7 +6,7 @@ export async function boot(page, query = 'tier=low', { save, init } = {}) {
   const problems = []; page.on('pageerror', (e) => problems.push(e.message)); page.on('console', (m) => { if (m.type() === 'error') problems.push(m.text()); });
   if (save !== undefined) await page.addInitScript((s) => { if (!sessionStorage.getItem('t')) { sessionStorage.setItem('t', '1'); localStorage.setItem('solstrada/save', s); } }, typeof save === 'string' ? save : JSON.stringify(save)); if (init) await page.addInitScript(init);
   await page.goto('./?' + query); await page.waitForFunction(() => window.__booted || document.querySelector('#boot.failed'), null, { timeout: 40_000 });
-  await page.waitForFunction(() => !document.getElementById('boot'), null, { timeout: 5000 }).catch(() => {});
+  await page.waitForFunction(() => document.getElementById('boot').hidden || document.querySelector('#boot.failed'), null, { timeout: 5000 }).catch(() => {});
   return problems;
 }
 // Turns drawing off, so rules can be played through many times faster than real time.

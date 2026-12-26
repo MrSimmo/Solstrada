@@ -103,7 +103,7 @@ dt { color: var(--ink-soft); } dd { font-weight: 700; }
 #car-stats { grid-template-columns: auto 1fr; align-items: center; margin-bottom: 14px; }
 #car-stats dd { height: 10px; background: var(--card-shade); } #car-stats dd i { display: block; height: 100%; background: var(--lagoon); }
 #paints { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
-#paints button { width: 48px; height: 48px; border: 4px solid var(--card); box-shadow: 0 0 0 2px var(--card-shade); }
+#paints button { width: 48px; height: 48px; border: 4px solid var(--card); box-shadow: 0 0 0 2px var(--ink-soft); }
 #paints button[aria-checked="true"] { box-shadow: 0 0 0 3px var(--coral); }
 #paints button:focus-visible { outline-offset: 4px; }
 
@@ -184,11 +184,13 @@ table { border-collapse: collapse; width: 100%; margin-top: 14px; font-variant-n
 #boot.failed .airmail { visibility: hidden; }
 #update { position: fixed; left: 50%; top: calc(var(--st) + 14px); transform: translateX(-50%); background: var(--card); padding: 4px 20px; display: flex; gap: 18px; align-items: center; border-bottom: 4px solid var(--ink); z-index: 4; white-space: nowrap; }
 
+#notice { position: fixed; left: 50%; bottom: calc(var(--sb) + 18px); transform: translateX(-50%); background: var(--ink); color: var(--card); padding: 12px 22px; z-index: 6; max-width: 92vw; font: 600 19px/1.2 var(--label); }
+
 /* --- smaller screens --- */
 /* The main action stays in reach however long the card is. */
 @media (max-width: 860px), (max-height: 620px) { .back .half > .row, .back.narrow .row, #garage-panel .row { position: sticky; bottom: calc(-1 * clamp(20px, 3.4vw, 44px)); background: var(--card); padding: 10px 0 14px; margin: 14px 0 0; z-index: 1; } }
-@media (max-width: 860px) and (min-height: 481px) { .back, #s-race, #s-open { grid-template-columns: minmax(0, 1fr); padding-inline: clamp(18px, 3vw, 44px); align-content: start; } .half { display: contents; } .full { padding: 0; } .half > h3:first-child { margin-top: 24px; } .map { width: 100%; } #race-info { margin-top: 24px; } }
-@media (max-width: 600px) {
+@media (max-width: 860px) and (min-height: 481px), (max-width: 480px) { .back, #s-race, #s-open { grid-template-columns: minmax(0, 1fr); padding-inline: clamp(18px, 3vw, 44px); align-content: start; } .half { display: contents; } .full { padding: 0; } .half > h3:first-child { margin-top: 24px; } .map { width: 100%; } #race-info { margin-top: 24px; } }
+@media (max-width: 600px) and (max-aspect-ratio: 1/1) {
   :root { --foot: 262px; --type-mark: 21.5vw; } #frame { transform: scale(3.2); }
   #s-title nav { right: calc(var(--border) * 1.6); left: calc(var(--border) * 1.6); bottom: calc(var(--sb) + 12px); display: grid; grid-template-columns: 1fr 1fr; gap: 0 22px; } #s-title nav .line { text-align: left; }
   #s-title .stamp { right: auto; left: 50%; margin-left: -118px; width: 236px; bottom: calc(var(--sb) + 172px); }
@@ -197,7 +199,7 @@ table { border-collapse: collapse; width: 100%; margin-top: 14px; font-variant-n
   #t-pad { width: 150px; } #touch button { width: 88px; height: 88px; } #t-brake { right: calc(124px + var(--sr)); } .touching #h-speed { bottom: calc(136px + var(--sb)); }
   #s-front figcaption { font-size: 12vw; }
 }
-@media (max-height: 480px) {
+@media (max-height: 480px) and (min-aspect-ratio: 1/1) {
   :root { --foot: 84px; --type-mark: min(15vw, 38vh); --type-clock: 52px; --type-place: 46px; }
   #s-title .stamp.big { min-height: 68px; font-size: 23px; bottom: calc(var(--sb) + 8px); } #s-title nav { gap: 16px; } .line { font-size: 19px; }
   .back, #s-race, #s-open { grid-template-columns: 1fr 1fr; padding: 16px 0; } .back .half > .row, .back.narrow .row { bottom: -16px; } .back.narrow { grid-template-columns: 1fr; } .half + .half { border-top: 0; border-left: 2px solid var(--card-shade); margin-top: 0; padding-top: 0; } h2 { font-size: 34px; margin-bottom: 8px; } h3 { margin-top: 12px; } .row { margin-top: 14px; } .back p { font-size: 16px; }
@@ -205,6 +207,9 @@ table { border-collapse: collapse; width: 100%; margin-top: 14px; font-variant-n
   #touch button { width: 92px; height: 92px; } #t-brake { right: calc(134px + var(--sr)); }
 }
 @media (max-width: 430px) { #t-pad { width: 118px; left: calc(18px + var(--sl)); } #t-turbo { right: calc(18px + var(--sr)); } #t-brake { right: calc(127px + var(--sr)); } }
+/* The smallest phones. */
+@media (max-width: 350px) { :root { --foot: 236px; } #t-pad { width: 92px; left: calc(12px + var(--sl)); } #touch button { width: 76px; height: 76px; font-size: 19px; } #t-turbo { right: calc(14px + var(--sr)); } #t-brake { right: calc(106px + var(--sr)); } #s-title .stamp { bottom: calc(var(--sb) + 158px); } #s-title nav { bottom: calc(var(--sb) + 4px); } h2 { font-size: 34px; } #h-stage { font-size: 16px; } #h-fork { font-size: 17px; gap: 16px; } #h-big { top: 34%; font-size: 11vw; } #h-speed b { font-size: 46px; } .touching #h-speed { bottom: calc(112px + var(--sb)); } .touching #h-award { bottom: 38%; } #h-award { font-size: 21px; } }
+@media (max-height: 480px) and (min-aspect-ratio: 1/1) and (max-width: 700px) { #s-title nav { gap: 13px; } #s-title .line { font-size: 16px; } #s-title .stamp.big { padding: 4px 16px; font-size: 19px; min-height: 60px; bottom: calc(var(--sb) + 12px); } #s-title .stamp span { padding: 8px 10px; } #touch button { width: 80px; height: 80px; } #t-brake { right: calc(120px + var(--sr)); } #h-fork { gap: 18px; font-size: 16px; top: calc(var(--st) + 58px); } .touching #h-speed { bottom: calc(112px + var(--sb)); } #h-speed b { font-size: 40px; } #h-turbo { height: 13px; } #h-award { font-size: 21px; bottom: 21%; } #h-big { top: 82px; font-size: 32px; } #t-pad { width: 140px; } }
 @media (prefers-reduced-motion: reduce) { #frame { transition: none; } .back, #s-front figure { animation: fade .3s; } @keyframes fade { from { opacity: 0; } } }
 .still #frame { transition: none; } .still .back, .still #s-front figure { animation: fade .3s; }
 @keyframes fade { from { opacity: 0; } }

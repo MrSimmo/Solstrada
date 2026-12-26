@@ -23,7 +23,7 @@ async function start() {
   // Signs and number plates are drawn on canvases, which do not wait for fonts.
   const lib = new CarLibrary(gfx.tier), world = new StageWorld(gfx), fonts = document.fonts ? Promise.all(['800 40px "Sansita Swashed"', '700 40px "Barlow Semi Condensed"', 'italic 700 40px "Barlow Condensed"'].map((f) => document.fonts.load(f))).catch(() => {}) : null;
   await Promise.all([lib.load(), fonts]); ui.progress(0.35, 'Unfolding the map'); await breathe();
-  const game = new Game({ gfx, world, lib, input, audio, store }); game.cam.view = store.data.view; ui.bind(game); ui.motion();
+  const game = new Game({ gfx, world, lib, input, audio, store }); game.cam.view = store.data.view; store.probe(); ui.bind(game); ui.motion();
   await game.load('cala'); ui.progress(0.62, 'Filling the tank'); await breathe();
   gfx.buildPipeline(world.scene, world.camera);
   const resize = () => { gfx.resize(innerWidth, innerHeight); world.resize(innerWidth / innerHeight); ui.side(); }; resize(); addEventListener('resize', resize); addEventListener('orientationchange', () => setTimeout(resize, 250));

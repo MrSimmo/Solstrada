@@ -21,7 +21,8 @@ export class Input {
   key(e, down) {
     // Releases always count, whatever modifier is down, or a key would stick.
     if (!down) { this.codes.delete(e.code); this.sync(); return; }
-    if (e.metaKey || e.ctrlKey || e.altKey) return; this.onAny();
+    // macOS never reports keys let go while Cmd is down, so nothing may stay held across it.
+    if (e.metaKey) { this.release(); return; } if (e.ctrlKey || e.altKey) return; this.onAny();
     if (e.code === 'Escape' || e.code === 'KeyP') { e.preventDefault(); if (!e.repeat) this.onPause(); return; }
     if (!e.repeat && this.active && (e.code === 'KeyC' || e.code === 'KeyN')) { this.onCommand(e.code === 'KeyC' ? 'view' : 'song'); return; }
     const k = KEYS[e.code]; if (!k) return;
@@ -40,7 +41,7 @@ export class Input {
     const end = (e) => { if (e.pointerId !== id) return; id = null; this.touch.x = 0; this.touch.on = false; knob.style.transform = ''; pad.classList.remove('down'); };
     zone.addEventListener('pointerdown', (e) => { if (id !== null) return; e.preventDefault(); id = e.pointerId; ox = e.clientX; this.touch.on = true; pad.classList.add('down'); try { zone.setPointerCapture(id); } catch { /* the pointer may already be gone */ } });
     zone.addEventListener('pointermove', move); for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) zone.addEventListener(t, end);
-    for (const [el, k] of [[brake, 'brake'], [turbo, 'turbo']]) { el.addEventListener('pointerdown', (e) => { e.preventDefault(); this.touch[k] = true; el.classList.add('down'); try { el.setPointerCapture(e.pointerId); } catch { /* as above */ } }); for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) el.addEventListener(t, () => { this.touch[k] = false; el.classList.remove('down'); }); el.addEventListener('contextmenu', (e) => e.preventDefault()); }
+    for (const [el, k] of [[brake, 'brake'], [turbo, 'turbo']]) { const held = new Set(); el.addEventListener('pointerdown', (e) => { e.preventDefault(); held.add(e.pointerId); this.touch[k] = true; el.classList.add('down'); try { el.setPointerCapture(e.pointerId); } catch { /* as above */ } }); for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) el.addEventListener(t, (e) => { held.delete(e.pointerId); if (!held.size) { this.touch[k] = false; el.classList.remove('down'); } }); el.addEventListener('contextmenu', (e) => e.preventDefault()); }
   }
 
   async setTilt(on) {

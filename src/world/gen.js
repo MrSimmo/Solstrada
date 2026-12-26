@@ -44,6 +44,8 @@ export function generate(id, { cols = 113, endless = false, race = false } = {})
     if (tunnelStart && !branch) rise = Math.max(rise, 1 - smooth(TUNNEL_IN - 30, TUNNEL_IN + 60, s));
     if (rise > 0) {
       h += rise * smooth(2.5, 34, e) * 30;
+      const near = branch ? smooth(FORK.mouth - 46, FORK.mouth + 2, s) : 1 - smooth(TUNNEL_IN - 2, TUNNEL_IN + 46, s), face = surf + 13 + rise * smooth(-HALF, 40, e) * 22;
+      h = lerp(h, Math.max(h, face), near * near * smooth(7.5, 14.5, e));
       if ((branch && s > FORK.mouth + 3.5) || (tunnelStart && !branch && s < TUNNEL_IN - 3.5)) {
         tunnel = true;
         h = Math.max(h, surf + 13 + rise * smooth(-HALF, 40, e) * 22 + noise2(x / 16, z / 16, seed) * 1.6);
@@ -209,7 +211,9 @@ export function generate(id, { cols = 113, endless = false, race = false } = {})
     if (stage.bridge && seg.name === 'trunk' && s > stage.bridge[0] - 6 && s < stage.bridge[1] + 6 && rule.kind === 'row') return false;
     for (const [at, w] of [[stage.viaduct, 13], [stage.arch, 16]]) if (at && Math.abs(s - at) < w) return false;
     const w = world(seg, s, d), x = w.x, z = w.z;
-    const e = nearest(x, z, w.g);
+    const e = nearest(x, z, w.g), k = opt.scale ?? span1(rule.scale);
+    // Big solid things keep their whole width off the tarmac.
+    if (rule.solid && e < rule.solid * k * 0.8 + 0.7) return false;
     if (e < Math.min(rule.e ? (Array.isArray(rule.e) ? rule.e[0] : rule.e) : 2, 2.2) - 0.4) return false;
     const g = gridAt(x, z, G);
     if (rule.rock !== undefined && g.rock > rule.rock) return false;
@@ -218,7 +222,7 @@ export function generate(id, { cols = 113, endless = false, race = false } = {})
     // Nothing sits under water unless it is meant to.
     if (!rule.h && !rule.float && g.y < 0.35 && stage.land !== 'city' && stage.land !== 'salt' && stage.land !== 'marsh') return false;
     if (rule.gap) { const l = lists[rule.sp] || []; for (let i = Math.max(0, l.length - 8 * 60); i < l.length; i += 8) if ((l[i] - x) ** 2 + (l[i + 2] - z) ** 2 < rule.gap ** 2) return false; }
-    const k = opt.scale ?? span1(rule.scale), yaw = opt.yaw ?? R() * 6.2832;
+    const yaw = opt.yaw ?? R() * 6.2832;
     put(rule.sp, x, rule.float ? 0 : g.y, z, k, yaw, R(), opt.a ?? (R() - 0.5) * 0.12, opt.b ?? (R() - 0.5) * 0.12);
     if (rule.solid && e < 24) {
       const inTrunk = !branches || locT.s < split;

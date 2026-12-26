@@ -25,36 +25,42 @@ export class UI {
     input.onMenu = (d) => this.nav(d); input.onDevice = () => this.device(); input.onAny = () => audio?.unlock(); input.onCommand = (c) => this.command(c);
     addEventListener('click', (e) => { if (e.target.closest('button')) audio?.click(); });
   }
-  bind(game) { this.game = game; game.ui = this; this.buildPicks(); this.device(); }
+  bind(game) { this.game = game; game.ui = this; this.buildPicks(); this.dragging(); this.device(); addEventListener('popstate', () => this.popped()); }
 
   progress(p, text) { const b = $('#boot .airmail'); b.firstElementChild.style.setProperty('--v', `${Math.round(p * 100)}%`); b.setAttribute('aria-valuenow', Math.round(p * 100)); if (text) $('#boot-text').textContent = text; }
-  ready() { $('#boot').classList.add('gone'); setTimeout(() => $('#boot').remove(), 600); this.show('title'); }
+  // Hidden, not removed: it is also where a later failure (losing the GPU) is explained.
+  ready() { const b = $('#boot'); b.classList.add('gone'); setTimeout(() => { if (b.classList.contains('gone')) b.hidden = true; }, 600); this.show('title'); }
 
   // --- screens ----------------------------------------------------------------------------------
   show(name) {
     this.screen = name; for (const s of $$('#screens > section')) s.hidden = s.id !== 's-' + name;
     const driving = name === 'hud' || name === 'pause' || name === 'front' || name === 'results' || (name === 'settings' && this.from === 'pause'); this.hud.hidden = name !== 'hud'; document.body.classList.toggle('title', !driving); this.device(); this.showUpdate();
-    const first = $(`#s-${name} .stamp`) || $(`#s-${name} button`); if (first && this.input.device !== 'touch') first.focus({ preventScroll: true });
+    const first = $(`#s-${name} .stamp`) || $(`#s-${name} button`), focus = () => { if (first && this.screen === name && this.input.device !== 'touch') first.focus({ preventScroll: true }); };
+    // Someone still tapping turbo as the drive ends must not press what appears under it.
+    clearTimeout(this.timers.focus); if (name === 'front' || name === 'results') { document.activeElement?.blur(); this.timers.focus = setTimeout(focus, 1100); } else focus();
+    if (name !== 'title' && !this.deep) { this.deep = true; try { history.pushState({ solstrada: 1 }, ''); } catch { /* sandboxed page: Back just leaves */ } }
     const p = $('#s-' + name); if (p) p.scrollTop = 0;
   }
   go(name) {
-    const g = this.game, was = this.screen; if (this.busy) return;
+    const g = this.game, was = this.screen; if (this.busy || name === was) return;
     if (name === 'settings') { this.from = was; this.buildSettings(); } if (name === 'tour' || name === 'race' || name === 'open') { this.refresh(); this.audio?.radio(this.store.data.song); }
     if (name === 'garage') { g.garage(); this.garage(); } else if (was === 'garage') { this.store.write(); g.title(); }
     if (name === 'cards') this.cards(); if (name === 'title' && was !== 'garage') this.audio?.radio(-1);
     this.show(name);
   }
   back() { const s = this.screen; if (s === 'settings') this.go(this.from === 'pause' ? 'pause' : 'title'); else if (s === 'front') this.go('results'); else if (s === 'results') this.quit(); else if (s !== 'title' && s !== 'boot' && s !== 'hud') this.go('title'); }
+  // The browser's Back button does what Esc does, until there is nothing left to go back from.
+  popped() { this.deep = false; if (this.screen !== 'title' && this.screen !== 'boot') { this.input.onPause(); if (this.screen !== 'title' && !this.deep) { this.deep = true; history.pushState({ solstrada: 1 }, ''); } } }
   showUpdate() { $('#update').hidden = !(this.updateReady && this.screen === 'title'); }
 
   // White veil over loads, so a new stage never pops into view half built.
-  async cover(fn) { if (this.busy) return; this.busy = true; $('#veil').classList.add('on'); await new Promise((r) => setTimeout(r, 300)); try { return await fn(); } catch (e) { console.error(e); this.fault(e.message); } finally { this.busy = false; $('#veil').classList.remove('on'); } }
+  async cover(fn) { if (this.busy) return; this.busy = true; $('#veil').classList.add('on'); await new Promise((r) => setTimeout(r, 300)); try { return await fn(); } catch (e) { console.error(e); this.fault('That stage could not be loaded. Try again.'); } finally { this.busy = false; $('#veil').classList.remove('on'); } }
   play(mode, opts = {}) { return this.cover(async () => { this.store.data.learned = true; this.store.write(); this.clearHud(); if (await this.game.start(mode, opts)) { this.show('hud'); this.audio?.radio(this.store.data.song); this.hint(mode); } }); }
   again() { return this.cover(async () => { this.clearHud(); if (await this.game.restart()) { this.show('hud'); this.audio?.radio(this.store.data.song); } }); }
-  quit() { this.bank(); return this.cover(async () => { this.audio?.radio(-1); await this.game.quit(); this.show('title'); }); }
+  quit() { this.bank(); return this.cover(async () => { this.audio?.radio(-1); if (this.reloadLater) { location.reload(); return; } await this.game.quit(); this.show('title'); }); }
   pause() { if (this.screen !== 'hud' || this.busy || this.game.over) return; this.game.paused = true; this.input.active = false; this.input.release(); const k = $('#p-keys'); k.replaceChildren(...KEYS_HELP[this.input.device].flatMap(([a, b]) => [el('dt', { textContent: a }), el('dd', { textContent: b })])); this.show('pause'); }
   resume() { if (this.screen !== 'pause') return; this.game.paused = false; this.input.release(); this.input.active = true; this.show('hud'); }
-  fault(message) { this.say(message, 'Go back to the title and try again.', 5); }
+  fault(message) { const n = $('#notice'); n.textContent = message; n.hidden = false; clearTimeout(this.timers.notice); this.timers.notice = setTimeout(() => { n.hidden = true; }, 6000); }
   bank() { const g = this.game, d = this.store.data; if (g.score && !g.banked) { d.metres += g.score.dist || 0; g.banked = true; this.store.write(); } }
 
   device() { const t = this.input.device === 'touch' && this.screen === 'hud' && !this.game?.over; this.touch.hidden = !t; this.hud.classList.toggle('touching', t); document.body.classList.toggle('touching', t); }
@@ -62,10 +68,10 @@ export class UI {
   // Arrow keys and the gamepad move focus to the nearest control in that direction.
   nav(dir) {
     if (dir === 'back') { this.back(); return true; } const root = $('#s-' + this.screen); if (!root) return false; const now = document.activeElement;
-    if (dir === 'confirm') { if (now && root.contains(now)) now.click(); return true; }
+    if (dir === 'confirm') { if (now && (root.contains(now) || now.id === 'b-update')) now.click(); return true; }
     if (now && now.matches('input[type=range]') && (dir === 'left' || dir === 'right')) { if (this.input.device === 'pad') { now[dir === 'left' ? 'stepDown' : 'stepUp'](4); now.dispatchEvent(new Event('input', { bubbles: true })); return true; } return false; }
     if (now && now.matches('select') && this.input.device !== 'pad') return false; if (now && now.matches('select') && (dir === 'left' || dir === 'right')) { now.selectedIndex = Math.max(0, Math.min(now.length - 1, now.selectedIndex + (dir === 'left' ? -1 : 1))); now.dispatchEvent(new Event('change', { bubbles: true })); return true; }
-    const all = $$('button, input, select', root).filter((b) => b.offsetParent && !b.disabled); if (!all.length) return false; if (!now || !root.contains(now) || now === document.body) { all[0].focus(); return true; }
+    const all = [...$$('button, input, select', root), ...$$('#update button')].filter((b) => b.offsetParent && !b.disabled); if (!all.length) return false; if (!now || !root.contains(now) || now === document.body) { all[0].focus(); return true; }
     const a = now.getBoundingClientRect(), ax = a.x + a.width / 2, ay = a.y + a.height / 2, h = dir === 'left' || dir === 'right', sg = dir === 'right' || dir === 'down' ? 1 : -1; let best = null, bs = 1e9;
     for (const b of all) { if (b === now) continue; const r = b.getBoundingClientRect(), dx = r.x + r.width / 2 - ax, dy = r.y + r.height / 2 - ay, f = (h ? dx : dy) * sg, o = Math.abs(h ? dy : dx); if (f < 6) continue; const s = f + o * 2.4; if (s < bs) { bs = s; best = b; } } if (best) { best.focus(); best.scrollIntoView({ block: 'nearest' }); } return true;
   }
@@ -84,7 +90,8 @@ export class UI {
     this.picks($('#car-pick'), Object.keys(SPECS), (c) => d2().car === c, (c) => { d2().car = c; save(); this.game.setCar(c, d2().paint); this.garage(); }, (c) => el('button', { textContent: SPECS[c].name }));
     this.picks($('#paints'), PAINTS, (p, i) => d2().paint === i, (p, i) => { d2().paint = i; save(); this.game.setCar(d2().car, i); }, (p) => { const b = el('button', { 'aria-label': p.name, title: p.name }); b.style.background = `rgb(${p.c.map((v) => Math.round(255 * Math.min(1, 1.9 * v) ** (1 / 2.2))).join()})`; return b; });
     this.map(); this.refresh();
-    // Turn the car by dragging it.
+  }
+  dragging() { // turns the car in the garage
     let last = null; const v = $('#view'); v.addEventListener('pointerdown', (e) => { if (this.screen === 'garage') { last = e.clientX; this.game.dragging = true; } }); addEventListener('pointermove', (e) => { if (last !== null) { this.game.angle += (e.clientX - last) * 0.009; last = e.clientX; } }); for (const t of ['pointerup', 'pointercancel']) addEventListener(t, () => { last = null; this.game.dragging = false; });
   }
   refresh() {
@@ -107,8 +114,8 @@ export class UI {
     const vol = () => this.audio?.volumes(this.store.data.music, this.store.data.sound);
     const back = el('button', { className: 'line', textContent: 'Done' }); back.onclick = () => this.back();
     let armed = false; const wipe = el('button', { className: 'line', textContent: 'Erase progress' }); wipe.onclick = () => { if (!armed) { armed = true; wipe.textContent = 'Tap again to erase records and postcards'; setTimeout(() => { armed = false; wipe.textContent = 'Erase progress'; }, 3500); return; } armed = false; this.store.reset(); g.setCar(this.store.data.car, this.store.data.paint); this.buildPicks(); wipe.textContent = 'Erased'; wipe.disabled = true; };
-    $('#set-a').replaceChildren(el('h2', { textContent: 'Settings' }), row('Music', '', range('music', vol)), row('Engine and effects', '', range('sound', vol)), row('Steering help', 'How much the car follows the road by itself', range('assist')), ...(matchMedia('(pointer: coarse)').matches ? [row('Tilt to steer', 'You can still use your thumb', tick(() => d.tilt, async (v) => { const ok = await this.input.setTilt(v); this.store.data.tilt = ok && v; return ok || !v; }))] : []));
-    $('#set-b').replaceChildren(row('Graphics', `Now ${g.gfx.tier.label}, ${g.gfx.isWebGPU ? 'WebGPU' : 'WebGL 2'}. Changes restart the game.`, pick([['auto', 'Best for this device'], ...TIER_NAMES.map((t) => [t, TIERS[t].label])], () => d.tier, (v) => { this.store.data.tier = v; save(); if (this.from !== 'pause') this.reload(); else this.reloadLater = true; })), row('Camera', '', pick(VIEWS.map((v, i) => [String(i), v.name]), () => String(this.store.data.view), (v) => { this.store.data.view = +v; g.cam.view = +v; })), row('Speed in', '', pick([['kmh', 'km/h'], ['mph', 'mph']], () => d.units, (v) => { this.store.data.units = v; })), row('Camera shake and blur', '', tick(() => !this.still, (v) => { this.store.data.shake = v; this.motion(); })), el('div', { className: 'row' }, back, wipe));
+    $('#set-a').replaceChildren(el('h2', { textContent: 'Settings' }), ...(this.store.ok ? [] : [el('p', { textContent: 'This browser is not letting the game save. Records will be lost when it closes.' })]), row('Music', '', range('music', vol)), row('Engine and effects', '', range('sound', vol)), row('Steering help', 'How much the car follows the road by itself', range('assist')), ...(matchMedia('(pointer: coarse)').matches ? [row('Tilt to steer', 'You can still use your thumb', tick(() => d.tilt, async (v) => { const ok = await this.input.setTilt(v); this.store.data.tilt = ok && v; return ok || !v; }))] : []));
+    $('#set-b').replaceChildren(row('Graphics', `Now ${g.gfx.tier.label}, ${g.gfx.isWebGPU ? 'WebGPU' : 'WebGL 2'}. ${this.from === 'pause' ? 'A change waits until you are back at the title.' : 'Changes restart the game.'}`, pick([['auto', 'Best for this device'], ...TIER_NAMES.map((t) => [t, TIERS[t].label])], () => d.tier, (v) => { this.store.data.tier = v; save(); if (this.from !== 'pause') this.reload(); else this.reloadLater = true; })), row('Camera', '', pick(VIEWS.map((v, i) => [String(i), v.name]), () => String(this.store.data.view), (v) => { this.store.data.view = +v; g.cam.view = +v; })), row('Speed in', '', pick([['kmh', 'km/h'], ['mph', 'mph']], () => d.units, (v) => { this.store.data.units = v; })), row('Camera shake and blur', '', tick(() => !this.still, (v) => { this.store.data.shake = v; this.motion(); })), el('div', { className: 'row' }, back, wipe));
   }
   reload() { clearTimeout(this.timers.reload); this.timers.reload = setTimeout(() => location.reload(), 500); }
   motion() { const s = this.store.data.shake; this.still = s === null ? matchMedia('(prefers-reduced-motion: reduce)').matches : !s; document.body.classList.toggle('still', this.still); if (this.game) this.game.cam.still = this.still; }
@@ -162,7 +169,7 @@ export class UI {
     const tally = [['Near misses', r.near], ['Cars passed', r.pass], ['Drift points', Math.round(r.drift).toLocaleString('en-GB')], ['Top speed', d.units === 'mph' ? `${Math.round(r.top / 1.609)} mph` : `${Math.round(r.top)} km/h`], ...(r.bonus ? [['Time bonus', r.bonus.toLocaleString('en-GB')]] : [])], table = (q) => el('table', {}, el('tbody', {}, ...q.map(([a, b]) => el('tr', {}, el('td', { textContent: a }), el('td', { textContent: b })))));
     const again = el('button', { className: 'stamp' }, el('span', { textContent: r.mode === 'race' ? 'Race again' : 'Drive again' })), home = el('button', { className: 'line', textContent: 'Back to title' }); again.onclick = () => this.again(); home.onclick = () => this.quit();
     const mark = el('div', { className: `mark-stamp${r.mode === 'race' ? (r.rank > 3 ? ' low' : '') : r.won ? '' : ' low'}`, 'aria-label': r.mode === 'race' ? `Finished ${good}` : `Grade ${good}` }, r.mode === 'race' ? String(r.rank) : good);
-    const left = el('div', { className: 'half' }, mark, el('h2', { className: 'place', textContent: title }), el('div', { className: 'time', textContent: clock(r.time) }), el('p', {}, `${r.points.toLocaleString('en-GB')} points. `, ...(best && (r.won || r.mode === 'race') ? [el('span', { className: 'new', textContent: d0 ? 'Your best yet.' : 'Your first time here.' })] : []), ...(!r.won && r.mode === 'tour' ? [`The next checkpoint was close. ${r.level === 'relaxed' ? 'Hold turbo on the straights.' : 'Relaxed gives you more time.'}`] : [])), table(rows)), right = el('div', { className: 'half' });
+    const left = el('div', { className: 'half' }, mark, el('h2', { className: 'place', textContent: title }), el('div', { className: 'time', textContent: clock(r.time) }), el('p', {}, `${r.points.toLocaleString('en-GB')} points. `, ...(best && (r.won || r.mode === 'race') ? [el('span', { className: 'new', textContent: d0 ? 'Your best yet.' : 'Your first time here.' })] : []), ...(!r.won && r.mode === 'tour' ? [`${r.close ? 'The next line was in sight. ' : ''}${r.level === 'relaxed' ? 'Hold turbo on the straights.' : 'Relaxed gives you more time.'}`] : [])), table(rows)), right = el('div', { className: 'half' });
     if (r.mode === 'tour') { const m = el('div', { className: 'map' }); m.innerHTML = this.map(r.trail); right.append(m); this.map(); } right.append(table(tally), el('div', { className: 'row' }, again, home)); $('#s-results').replaceChildren(left, right);
     if (r.mode === 'tour' && r.won && this.shot) { $('#front-img').src = this.shot; $('#front-text').textContent = r.stage.card || r.stage.name; this.show('front'); $('#b-flip').focus(); } else this.show('results');
   }

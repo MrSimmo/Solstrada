@@ -65,7 +65,7 @@ export function groundMaterial() {
     col.assign(mix(col.mul(under.oneMinus()), vec3(0.92, 0.95, 0.96), foam));
     const N = bumped(n, p, mix(float(0.55), float(1.0), rock).mul(snow.mul(-0.75).add(1)), mix(float(0.35), float(1.15), rock).mul(snow.mul(-0.6).add(1)));
     glowOut.addAssign(col.mul(headlight(p, N)));
-    return { col, N, glowOut, rough: mix(float(0.95), float(0.42), saturate(env.wet.mul(0.6).add(wetSand.mul(sandA)))) };
+    return { col, N, glowOut, rough: mix(float(0.95), float(0.42), saturate(env.wet.mul(0.22).add(wetSand.mul(sandA)))) };
   };
   // The parts share one evaluation through a struct-like split below.
   const parts = splitSurface(res);

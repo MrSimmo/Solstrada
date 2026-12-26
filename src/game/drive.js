@@ -24,7 +24,7 @@ export class Drive {
 
   reset(s, d, v = 0) {
     Object.assign(this, { s, d, v, psi: 0, beta: 0, yaw: 0, steer: 0, y: 0, vy: 0, air: 0, grounded: true, rpm: 0.2, gear: 1, shift: 0, turbo: this.turbo ?? 0.5, boosting: false, drift: 0, driftT: 0, driftHold: 0, off: false, scrape: 0, crash: null, spin: 0, safe: 0, ax: 0, lat: 0, dist: 0, slip: 0, heave: 0, heaveV: 0, braking: false, kerb: false, idle: true });
-    this.driftScore = 0;
+    this.driftScore = 0; this.stuck = 0; this.struck = 0; this.from = null;
   }
 
   emit(type, data) { this.events.push({ type, ...data }); }
@@ -127,6 +127,12 @@ export class Drive {
     if (this.spin > 0) this.spin = Math.max(0, this.spin - dt / 0.95);
     this.slip = this.drift ? Math.abs(this.beta) : this.braking && this.v > 12 ? 0.3 : gas > 0.5 && this.v < 11 && this.v > 0.5 ? 0.5 : Math.abs(this.steer) > 0.85 && this.v > 45 ? 0.12 : 0;
 
+    // Wedged between a rock and a hillside with the gas on: there is no reverse, so after a moment
+    // the car is put back on the road, as after a crash. Judged by ground covered, because a car
+    // pushing against something can still show speed.
+    this.struck = Math.max(0, this.struck - dt);
+    if (gas > 0.3 && (this.off || this.struck > 0)) { this.from = this.from || [this.s, this.d]; this.stuck += dt; if (Math.hypot(this.s - this.from[0], this.d - this.from[1]) > 2.5) { this.from = null; this.stuck = 0; } else if (this.stuck > 1.5) { this.putBack(R); return; } } else { this.from = null; this.stuck = 0; }
+
     // --- gearbox, for the sound and the needle ---
     const RATIO = [0, 0.17, 0.30, 0.45, 0.62, 0.81, 1.06], u = this.v / spec.top;
     this.shift = Math.max(0, this.shift - dt);
@@ -142,7 +148,7 @@ export class Drive {
       if (Math.abs(ds) > CAR_L + r * 0.8 || Math.abs(dd) > CAR_W * 0.86 + r * 0.8) continue;
       if (r < 0.36 && c[i * 4 + 3] < 1.5) { if (this.lastPost !== i) { this.lastPost = i; this.v *= 0.94; this.emit('post'); } continue; }
       if (this.v > 21) { this.startTumble(Math.sign(dd) || 1); return; }
-      this.v = 0; this.s -= 0.4; this.d -= Math.sign(dd) * 0.5; this.psi = -Math.sign(dd) * 0.2; this.emit('wall', { side: Math.sign(dd), power: 0.3 }); return;
+      this.v = 0; this.struck = 1; this.s -= 0.4; this.d -= Math.sign(dd) * 0.5; this.psi = -Math.sign(dd) * 0.2; this.emit('wall', { side: Math.sign(dd), power: 0.3 }); return;
     }
   }
 
@@ -158,8 +164,9 @@ export class Drive {
     if (c.h < 0) { c.h = 0; if (Math.abs(c.up) > 2.2) { c.bounce++; this.emit('bump', { power: clamp(-c.up / 12) }); } c.up = Math.max(0, -c.up * 0.42); c.v *= 0.70; c.side *= 0.55; for (const k of ['wr', 'wp', 'wy']) c[k] *= 0.62; }
     c.roll += c.wr * dt; c.pitch += c.wp * dt; c.yaw += c.wy * dt;
     this.v = c.v; this.y = P.y - clamp(this.d, -P.hw, P.hw) * P.b + c.h; this.rpm = damp(this.rpm, 0.15, 2, dt);
-    if (c.t > 2.5) { this.crash = null; const s = this.s, d = clamp(this.d * 0.3, -P.hw * 0.5, P.hw * 0.5), t = this.turbo; this.reset(s, d, 17); this.turbo = t; this.safe = 2.4; this.idle = true; this.emit('back'); }
+    if (c.t > 2.5) this.putBack(P);
   }
+  putBack(P) { const t = this.turbo, far = this.dist; this.reset(this.s, clamp(this.d * 0.3, -P.hw * 0.5, P.hw * 0.5), 17); this.turbo = t; this.dist = far; this.safe = 2.4; this.emit('back'); }
 
   bump(other, dv, ds, dd) {
     // Side by side: slide apart. Nose to tail: trade speed.

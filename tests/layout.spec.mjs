@@ -1,9 +1,9 @@
-// Every screen at the four sizes of AC7: nothing clipped, nothing on top of anything else.
+// Every screen at the four sizes of AC7 and the two smallest phones: nothing clipped, nothing on top of anything else.
 import { test } from '@playwright/test';
 import { boot, expect, run } from './helpers.mjs';
 
 const RESULT = { mode: 'tour', won: true, trail: ['cala', 'redgate', 'thunder', 'aurora'], time: 1283.4, laps: ['cala', 'redgate', 'thunder', 'aurora'].map((id, i) => ({ id, time: 70 * (i + 1) })), points: 1288320, grade: 'S', rank: 0, level: 'standard', car: 'vela', near: 114, pass: 261, drift: 121840, crashes: 1, top: 318, dist: 21000, bonus: 129000, left: 9 };
-for (const [w, h, touch] of [[375, 667, true], [844, 390, true], [1024, 1366, true], [1920, 1080, false]]) test.describe(`${w}x${h}`, () => {
+for (const [w, h, touch] of [[320, 480, true], [568, 320, true], [375, 667, true], [844, 390, true], [1024, 1366, true], [1920, 1080, false]]) test.describe(`${w}x${h}`, () => {
   test.use({ viewport: { width: w, height: h }, hasTouch: touch, isMobile: touch });
   test('AC7: menus and results', async ({ page }) => {
     await boot(page); await page.addStyleTag({ content: '*{animation:none!important;transition:none!important}' });
