@@ -68,9 +68,9 @@ export const add = (out, b, g = 1) => { for (let i = 0; i < out.n; i++) { out.l[
 export function duck(b, times, depth = 0.35, rel = 0.16) { const e = new Float32Array(b.n).fill(1); for (const t of times) { const i0 = Math.round(t * SR), n = Math.min(b.n - i0, Math.round(rel * 4 * SR)); for (let i = 0; i < n; i++) e[i0 + i] = Math.min(e[i0 + i], 1 - depth * Math.exp(-i / SR / rel)); } for (let i = 0; i < b.n; i++) { b.l[i] *= e[i]; b.r[i] *= e[i]; } }
 
 // Low cut, a little air, glue compression, soft clip, and a look-ahead limiter.
-export function master(b, { target = 0.155, air = 0.03, wide = 1.5 } = {}) {
+export function master(b, { target = 0.155, air = 0, wide = 1.5, soft = 0.42 } = {}) {
   for (let i = 0; i < b.n; i++) { const m = (b.l[i] + b.r[i]) / 2, d = (b.l[i] - b.r[i]) / 2 * wide; b.l[i] = m + d; b.r[i] = m - d; }
-  for (const c of [b.l, b.r]) { let x1 = 0, y = 0, lo = 0; const a = Math.exp(-TAU * 42 / SR); for (let i = 0; i < c.length; i++) { y = a * (y + c[i] - x1); x1 = c[i]; lo += (y - lo) * 0.55; c[i] = y + (y - lo) * air; } }
+  for (const c of [b.l, b.r]) { let x1 = 0, y = 0, lo = 0, h1 = 0, h2 = 0; const a = Math.exp(-TAU * 42 / SR), q = 1 - Math.exp(-TAU * 6200 / SR); for (let i = 0; i < c.length; i++) { y = a * (y + c[i] - x1); x1 = c[i]; lo += (y - lo) * 0.55; const v = y + (y - lo) * air; h1 += (v - h1) * q; h2 += (h1 - h2) * q; c[i] = h2 + (v - h2) * soft; } } // the shelf takes the fizz off the cymbals
   let e = 0; for (let i = 0; i < b.n; i++) { const p = Math.max(Math.abs(b.l[i]), Math.abs(b.r[i])); e += (p - e) * (p > e ? 0.004 : 0.00012); const g = e > 0.32 ? (0.32 / e) ** 0.42 : 1; b.l[i] *= g; b.r[i] *= g; }
   let s = 0; for (let i = 0; i < b.n; i += 7) s += b.l[i] ** 2 + b.r[i] ** 2; const k = target / Math.sqrt(s / (b.n / 7) / 2); for (const c of [b.l, b.r]) for (let i = 0; i < c.length; i++) { const x = c[i] * k; c[i] = Math.abs(x) < 0.6 ? x : Math.sign(x) * (0.6 + 0.4 * Math.tanh((Math.abs(x) - 0.6) / 0.4)); }
   const LA = 88; let g = 1; for (let i = 0; i < b.n; i++) { let p = 0; for (let q = 0; q <= LA; q += 8) { const j = Math.min(b.n - 1, i + q); p = Math.max(p, Math.abs(b.l[j]), Math.abs(b.r[j])); } const w = p > 0.89 ? 0.89 / p : 1; g += (w - g) * (w < g ? 0.06 : 0.0004); b.l[i] *= g; b.r[i] *= g; }

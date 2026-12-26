@@ -60,7 +60,7 @@ export class Traffic {
       if (t.rival) {
         // The pack slows for bends like anyone else, and stays within reach of the player.
         const gap = t.at - here; let lim = 200; for (const a of [14, 45, 85]) lim = Math.min(lim, Math.sqrt(t.spec.grip * 1.08 / Math.max(1e-5, Math.abs(path.at(s + a, P).k) * 0.62)) + a * 0.22);
-        want = go ? Math.min(lim, t.spec.top * t.skill * (1 - clamp(gap / 700, -0.45, 1) * 0.13)) : 0;
+        want = go ? Math.min(lim, t.spec.top * t.skill * (1 - (gap > 0 ? clamp(gap / 340) * 0.25 : clamp(gap / 420, -1, 0) * 0.07))) : 0;
         t.wob += dt; t.lane = clamp(k * 640, -1, 1) * hw * 0.42 + Math.sin(t.wob * 0.21 + t.index * 2) * hw * 0.42; t.lane = clamp(t.lane, -hw + 1.6, hw - 1.6);
       } else if (t.wait < 0 && s < path.len - 380) { const n = Math.round(hw * 2 / LANE - 0.3), to = (((Math.random() * n) | 0) - (n - 1) / 2) * LANE; if (Math.abs(to - t.d) < LANE * 1.5) { t.blink = 2.4; t.lane = to; } t.wait = 9 + Math.random() * 18; } else t.wait -= dt;
       // Do not run into the back of anyone; rivals go round.

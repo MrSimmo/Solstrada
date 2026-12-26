@@ -8,9 +8,9 @@ export const PACE = {
   whitecrown: [30.0, 60.1], tramonto: [28.4, 56.7], neon: [30.8, 61.9], aurora: [29.3, 58.4],
 };
 export const LEVELS = {
-  relaxed: { label: 'Relaxed', time: 1.62, traffic: 0.65, rivals: 0.90, assist: 0.48 },
-  standard: { label: 'Standard', time: 1.27, traffic: 1, rivals: 0.965, assist: 0.38 },
-  expert: { label: 'Expert', time: 1.10, traffic: 1.25, rivals: 1.02, assist: 0.34 },
+  relaxed: { label: 'Relaxed', time: 1.62, traffic: 0.65, rivals: 0.84, assist: 0.48 },
+  standard: { label: 'Standard', time: 1.27, traffic: 1, rivals: 0.88, assist: 0.38 },
+  expert: { label: 'Expert', time: 1.10, traffic: 1.25, rivals: 0.935, assist: 0.34 },
 };
 export const budget = (id, level) => { const [a, b] = PACE[id], k = LEVELS[level].time; return [Math.round(a * k), Math.round((b - a) * k)]; };
 

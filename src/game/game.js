@@ -59,7 +59,7 @@ export class Game {
     const m = this.marks, first = this.stage.first, race = mode === 'race'; this.mode = mode; this.paused = false; this.over = null; this.stop = null; this.traffic.clear(); this.cam.reset();
     this.score = { points: 0, combo: 1, comboT: 0, near: 0, pass: 0, drift: 0, air: 0, crashes: 0, top: 0, dist: 0, laps: [] }; this.time = 0; this.stages = 0; this.trail = [stage]; this.route.branch = null; this.rank = race ? RIVALS + 1 : 0;
     const line = m.start ?? 240; this.me.turbo = 0.5; this.me.reset(mode === 'open' ? (first ? 226 : 24) : race ? line - 6 - RIVALS * 7.5 : line - 9, race ? (RIVALS & 1 ? 2.6 : -2.6) : 0, mode === 'open' ? 48 : 0);
-    this.traffic.begin(this.world.current, this.route, (race ? 0.55 : 1) * (this.stage.traffic || 1) * LEVELS[level].traffic, race ? m.goal - 260 : this.world.current.roads.finish ? this.world.current.roads.finish - 200 : Infinity); this.traffic.fill = !race;
+    this.traffic.begin(this.world.current, this.route, (race ? 0.4 : 1) * (this.stage.traffic || 1) * LEVELS[level].traffic, race ? m.goal - 260 : this.world.current.roads.finish ? this.world.current.roads.finish - 200 : Infinity); this.traffic.fill = !race;
     if (race) this.traffic.grid(RIVALS, LEVELS[level].rivals, line);
     this.clock = mode === 'tour' ? budget(stage, level)[0] : Infinity; this.clockAdd = 0; this.input.active = true; this.input.release();
     if (mode === 'open') { this.state = 'drive'; this.say('go', { quiet: true }); this.say('stage', { stage: this.stage }); } else { this.state = 'count'; this.count = 3.9; this.beep = 4; }
@@ -202,7 +202,7 @@ export class Game {
     else if (this.state === 'count') { const k = smooth(3.7, 0.5, this.count), a = lerp(0.62, Math.PI, k); if (k < 0.995) C.orbit(dt, at.x, at.y, at.z, { angle: P.h + a, dist: lerp(6.6, 5.55, k), up: lerp(0.95, 1.92, k), look: lerp(0.6, 1.02 + 0.32, k), fov: lerp(36, 57, k) }); else C.update(dt, { x: at.x, y: at.y, z: at.z, h, g: P.g }, me, 0); C.yaw = h; C.y = at.y; }
     else if (this.over && this.over.won && this.over.t > 1.1) { const o = this.over; if (o.a === undefined) o.a = Math.PI; o.a = lerp(o.a, Math.PI * 2 - 0.55, 1 - Math.exp(-dt * 0.75)); C.orbit(dt, at.x, at.y, at.z, { angle: P.h + o.a + Math.sin(o.t * 0.2) * 0.06, dist: 7.4, up: 1.5, look: 0.75, fov: 42, side: o.side || 0 }); }
     else C.update(dt, { x: at.x, y: at.y, z: at.z, h, g: P.g }, me, this.tb);
-    if (this.over) { const o = this.over; o.t += dt; if (o.won && o.t < 9) this.confetti(dt, at, P.h); if (!o.shown && o.t > (o.won ? 4.4 : 3.0)) { o.shown = true; this.say('results', this.result); } if (o.won && !o.snap && o.t > 3.7) { o.snap = true; this.wantShot = true; } }
+    if (this.over) { const o = this.over; o.t += dt; if (o.won && o.t < 9) this.confetti(dt, at, P.h); if (!o.shown && o.t > (o.won ? 4.4 : 3.0)) { o.shown = true; this.say('results', this.result); } if (o.won && !o.snap && o.t > 3.2) fx.blur.value = 0; if (o.won && !o.snap && o.t > 3.7) { o.snap = true; this.wantShot = true; } }
     this.weather.update(sd, C.vel); this.parts.update(sd); this.skids.update(); w.update(at);
     this.audio?.drive(dt, { me, input, inside, wet: env.wet.value, rain: this.look.rain, view: this.cam.view, state: this.state, mode: this.mode, over: !!this.over, paused: this.paused, vel: C.vel, traffic: this.traffic.near });
     this.ui?.frame(dt, this);

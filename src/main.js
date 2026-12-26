@@ -28,7 +28,7 @@ async function start() {
   gfx.buildPipeline(world.scene, world.camera);
   const resize = () => { gfx.resize(innerWidth, innerHeight); world.resize(innerWidth / innerHeight); ui.side(); }; resize(); addEventListener('resize', resize); addEventListener('orientationchange', () => setTimeout(resize, 250));
   await warmUp({ gfx, world, lib, game }, (p) => ui.progress(0.62 + p * 0.36, p > 0.4 ? 'Tuning the radio' : undefined));
-  game.title();
+  game.title(); audio.first = store.data.song; audio.radio(-1);
 
   document.addEventListener('visibilitychange', () => { if (document.hidden) { ui.bank(); ui.pause(); audio.suspend(); } else audio.resume(); });
   addEventListener('pagehide', () => ui.bank());
