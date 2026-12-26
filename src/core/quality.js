@@ -17,7 +17,7 @@ export const TIERS = {
     shadow: { cascades: 3, size: 2048, far: 170 }, view: 1000, grass: 0.7, lod: 1, sky: 4096, cols: 113, particles: 1,
   },
   ultra: {
-    label: 'Ultra', order: 3, maxPixels: 8.3e6, maxRatio: 2, scale: 0.85, msaa: 0,
+    label: 'Ultra', order: 3, maxPixels: 5.6e6, maxRatio: 2, scale: 0.85, msaa: 0,
     taa: true, ao: true, bloom: true, motionBlur: true, shafts: true, ssr: true,
     shadow: { cascades: 3, size: 2048, far: 230 }, view: 1250, grass: 1, lod: 1.35, sky: 4096, cols: 113, particles: 1.4,
   },

@@ -54,7 +54,9 @@ export class StageWorld {
   }
 
   show(w) {
-    if (this.current) { this.scene.remove(this.current.group); this.drop(this.current); }
+    // The old stage is freed a few frames later: compiled shaders live only as long as something
+    // uses them, and the two stages share most of theirs.
+    if (this.current) { this.scene.remove(this.current.group); if (this.stale) this.drop(this.stale); this.stale = this.current; this.staleFor = 0; }
     this.current = w; this.scene.add(w.group);
     const look = this.atmo.set(w.id); this.look = look;
     setPalette(look, WET.has(w.stage.land)); setRoadLook(look, w.stage); this.grass.build(w.data, look); w.signs.show(); this.gfx.applyLook(look);
@@ -73,6 +75,7 @@ export class StageWorld {
   inside(route, s) { return route.branch ? smooth(FORK.mouth - 4, FORK.mouth + 14, s) : route.first ? 0 : 1 - smooth(TUNNEL_IN - 14, TUNNEL_IN + 6, s); }
 
   update(focus) {
+    if (this.stale && ++this.staleFor > 6) { this.drop(this.stale); this.stale = null; }
     const c = this.camera, w = this.current, v = this.tier.view;
     w.ground.update(c.position.z, v); w.road.update(c.position.z, v); w.flora.update(c); this.water.update(c.position); this.grass.update(c.position);
     this.atmo.follow(focus); this.gfx.updateSun(env.sunDir.value);

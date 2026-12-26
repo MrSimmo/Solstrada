@@ -2,7 +2,7 @@
 // tinted here, so the same picture serves the sky, reflections and the far end of the haze.
 import * as THREE from 'three/webgpu';
 import {
-  Fn, uniform, vec2, vec3, vec4, float, mix, dot, pow, exp, saturate, smoothstep, normalize, max, min, abs, sin, cos, sqrt, asin, atan, sign, select,
+  Fn, If, uniform, vec2, vec3, vec4, float, mix, dot, pow, exp, saturate, smoothstep, normalize, max, min, abs, sin, cos, sqrt, asin, atan, sign, select,
   positionWorldDirection, positionWorld, cameraPosition, fog, texture, Loop, fract, floor, length, step, time, mod, interleavedGradientNoise, screenCoordinate,
 } from 'three/tsl';
 import { CSMShadowNode } from '../../vendor/three/addons/csm/CSMShadowNode.js';
@@ -94,17 +94,18 @@ export const reflected = Fn(([dir, lod]) => {
   return mix(c, env.bounce.mul(0.22), smoothstep(0.02, -0.12, dir.y));
 });
 
-const fullSky = (night) => Fn(() => {
+// One shader for day and night: switching between two would mean compiling on the way into a stage.
+const fullSky = Fn(() => {
   const dir = normalize(positionWorldDirection).toVar();
   const c = skyColor(dir).toVar();
   const above = smoothstep(-0.02, 0.06, dir.y);
-  if (night) {
+  If(env.stars.add(env.aurora).greaterThan(0.01), () => {
     c.addAssign(starField(dir).mul(env.stars).mul(above));
     c.addAssign(auroraLight(dir, 26).mul(env.aurora));
-  }
+  });
   const m = dot(dir, env.sunDir);
   const veil = cloudTex.sample(cloudUV(dir)).level(0).b.mul(env.cloudOn);
-  c.addAssign(env.sunColor.mul(smoothstep(0.99935, 0.99965, m)).mul(night ? 1.6 : 14).mul(env.glow.mul(1.4).sub(0.4).max(0)).mul(veil.oneMinus()).mul(above));
+  c.addAssign(env.sunColor.mul(smoothstep(0.99935, 0.99965, m)).mul(mix(float(14), float(1.6), step(0.1, env.stars))).mul(env.glow.mul(1.4).sub(0.4).max(0)).mul(veil.oneMinus()).mul(above));
   return vec4(max(withClouds(c, dir, 0), vec3(0)), 1);
 })();
 
@@ -135,7 +136,7 @@ export const headlight = Fn(([p, n]) => {
 export class Atmosphere {
   constructor(scene, tier) {
     this.scene = scene;
-    this.day = fullSky(false); this.night = fullSky(true);
+    scene.backgroundNode = fullSky;
     scene.fogNode = fog(hazeColor(normalize(positionWorld.sub(cameraPosition))), hazeAmount(positionWorld));
     this.sun = new THREE.DirectionalLight(0xffffff, 1);
     this.hemi = new THREE.HemisphereLight(0xffffff, 0xffffff, 1); this.hemi.position.set(0, 1, 0);
@@ -168,7 +169,6 @@ export class Atmosphere {
     const t = p.clouds && this.skies.get(p.clouds);
     env.cloudOn.value = t ? 1 : 0; cloudTex.value = t || blank;
     for (const [n, x] of this.skies) if (n !== p.clouds && this.keep !== n) { x.dispose(); x.image.close?.(); this.skies.delete(n); }
-    this.scene.backgroundNode = p.stars || p.aurora ? this.night : this.day;
     this.sun.color.setRGB(...p.sun); this.sun.intensity = p.power;
     this.hemi.color.setRGB(...p.sky); this.hemi.groundColor.setRGB(...p.bounce); this.hemi.intensity = p.fill * Math.PI * 0.56;
     return p;

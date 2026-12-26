@@ -169,6 +169,18 @@ export class Gfx {
     }
 
     const base = convertToTexture(hdr);
+    // Light shafts are soft, so a third of the resolution is plenty: march towards the sun and
+    // count open sky on the way.
+    let shafts = null;
+    if (t.shafts) {
+      shafts = rtt(Fn(() => {
+        const u = uv(), toSun = fx.sunScreen.xy.sub(u), acc = float(0).toVar(), N = t.order > 2 ? 26 : t.order > 1 ? 18 : 12, j = interleavedGradientNoise(screenCoordinate.xy.add(5.0));
+        const near = length(toSun.mul(vec2(fx.aspect, 1))), fall = pow(saturate(near.mul(0.75).oneMinus()), 2.2).mul(fx.sunScreen.z).mul(env.inside.oneMinus());
+        If(fall.greaterThan(0.002), () => { Loop(N, ({ i }) => { const f = float(i).add(j).div(N); acc.addAssign(step(0.99999, depth.sample(u.add(toSun.mul(f.mul(0.92)))).r).mul(f.oneMinus().mul(0.6).add(0.4))); }); });
+        return vec4(fx.shaft.mul(acc.div(N)).mul(fall).mul(0.30), 1);
+      })(), null, null, { type: THREE.HalfFloatType, resolutionScale: 1 / 3 });
+      this.nodes.push(shafts);
+    }
     const composed = Fn(() => {
       const u = uv().toVar(), c = u.sub(0.5), r2 = dot(c, c);
       // Rain on the lens bends the picture.
@@ -193,14 +205,7 @@ export class Gfx {
         sAcc.addAssign(vec3(base.sample(q.sub(c.mul(split))).r, base.sample(q).g, base.sample(q.add(c.mul(split))).b));
       });
       col.assign(mix(col, sAcc.div(taps), smoothstep(0.0004, 0.004, streak.add(split))));
-      if (t.shafts) {
-        // March towards the sun, counting open sky on the way.
-        const toSun = fx.sunScreen.xy.sub(u), acc = float(0).toVar(), N = t.order > 2 ? 22 : t.order > 1 ? 14 : 8;
-        const j2 = interleavedGradientNoise(screenCoordinate.xy.add(5.0));
-        Loop(N, ({ i }) => { const f = float(i).add(j2).div(N); acc.addAssign(step(0.99999, depth.sample(u.add(toSun.mul(f.mul(0.92)))).r).mul(f.oneMinus().mul(0.6).add(0.4))); });
-        const near = length(toSun.mul(vec2(fx.aspect, 1)));
-        col.addAssign(fx.shaft.mul(acc.div(N)).mul(pow(saturate(near.mul(0.75).oneMinus()), 2.2)).mul(fx.sunScreen.z).mul(0.30).mul(env.inside.oneMinus()));
-      }
+      if (shafts) col.addAssign(shafts.sample(u).rgb);
       return vec4(max(col, vec3(0)).mul(fx.adapt).mul(bead.mul(0.25).add(1)), 1);
     })();
 

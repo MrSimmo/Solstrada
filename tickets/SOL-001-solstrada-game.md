@@ -78,3 +78,21 @@ Base branch: main → `ticket/SOL-001-solstrada-game`
 
 ### 2026-12-26 06:49 — Opus 5.6 — Decision
 **SOL-001 D5:** A stage is a self-contained world. Forks lead into two tunnels; the next stage is swapped in while the car is inside one. **Rejected:** streaming two stages at once (double the memory and draw cost on phones), a loading screen (breaks the drive). **Deciding factor:** the tunnel hides the swap completely and gives each new land an entrance. **Review:** none
+
+### 2026-12-26 08:06 — Opus 5.6 — Decision
+**SOL-001 D6:** Driving is simulated in road space (distance along, distance across, heading relative to the road) by a module without graphics. **Rejected:** a rigid-body engine (a dependency, and arcade handling fights it). **Deciding factor:** whole stages can be driven in Node, so time limits and tests come from simulation. **Review:** none
+
+### 2026-12-26 08:06 — Opus 5.6 — Decision
+**SOL-001 D7:** Time limits are the built-in driver's time in the Vela on an empty road × 1.62 Relaxed, 1.27 Standard, 1.10 Expert (`src/game/rules.js`). Unused seconds carry over. **Reverse by:** the `LEVELS` table. **Review:** none
+
+### 2026-12-26 08:06 — Opus 5.6 — Decision
+**SOL-001 D8:** All ten race stages, three cars and eight paints are open from the start; the four postcards are the only thing to earn. **Rejected:** unlocks (hides the showcase behind play time). **Review:** none
+
+### 2026-12-26 08:06 — Opus 5.6 — Decision
+**SOL-001 D9:** Service worker is cache-first with no revalidation, and updates are applied only when the player accepts, as in FallLine SKI-001 D7. **Deciding factor:** operator asked for unlimited offline use with no server check-in. **Review:** none
+
+### 2026-12-26 08:06 — Opus 5.6 — Decision
+**SOL-001 D10:** Songs ship as MP3. **Rejected:** AAC or Opus (each is missing from one of the target browsers), synthesis during play (too heavy for phones). **Review:** none
+
+### 2026-12-26 08:06 — Opus 5.6 — Finding
+A long Open Road drive leaked about 10 MB per stage: the renderer holds every drawn mesh until the mesh itself dispatches `dispose`. Fixed and guarded by a test; see `docs/lessons/three-render-objects-leak.md`. FallLine streams terrain with the same three.js version and may do the same; not checked.

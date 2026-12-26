@@ -193,7 +193,7 @@ table { border-collapse: collapse; width: 100%; margin-top: 14px; font-variant-n
   #s-title nav { right: calc(var(--border) * 1.6); left: calc(var(--border) * 1.6); bottom: calc(var(--sb) + 12px); display: grid; grid-template-columns: 1fr 1fr; gap: 0 22px; } #s-title nav .line { text-align: left; }
   #s-title .stamp { right: auto; left: 50%; margin-left: -118px; width: 236px; bottom: calc(var(--sb) + 172px); }
   #garage-panel { left: var(--border); right: var(--border); width: auto; top: auto; bottom: calc(var(--border) + var(--sb)); transform: none; max-height: 58dvh; }
-  #h-fork { top: calc(var(--st) + 106px); } #h-score b { font-size: 27px; } #h-stage { font-size: 18px; max-width: 30vw; } .airmail { width: 26vw; } #h-big { white-space: normal; width: 92vw; font-size: 12.5vw; top: 27%; } #h-award { font-size: 25px; } .touching #h-award { bottom: 41%; }
+  #h-fork { top: calc(var(--st) + 136px); } #h-score b { font-size: 27px; } #h-stage { font-size: 18px; max-width: 30vw; } .airmail { width: 26vw; } #h-big { white-space: normal; width: 92vw; font-size: 12.5vw; top: 27%; } #h-award { font-size: 25px; } .touching #h-award { bottom: 41%; }
   #t-pad { width: 150px; } #touch button { width: 88px; height: 88px; } #t-brake { right: calc(124px + var(--sr)); } .touching #h-speed { bottom: calc(136px + var(--sb)); }
   #s-front figcaption { font-size: 12vw; }
 }

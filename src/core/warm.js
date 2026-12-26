@@ -3,7 +3,6 @@
 import * as THREE from 'three/webgpu';
 import { MODELS } from '../world/models.js';
 import { Car } from '../cars/model.js';
-import { release } from './release.js';
 
 export async function warmUp({ gfx, world, lib, game }, progress) {
   const { scene, camera } = world, group = new THREE.Group(), frame = () => new Promise((r) => requestAnimationFrame(r));
@@ -16,7 +15,7 @@ export async function warmUp({ gfx, world, lib, game }, progress) {
   for (const s of fl.sets) for (const m of s.meshes) { m.a.array.set(s.data.subarray(0, 4)); m.b.array.set(s.data.subarray(4, 8)); m.a.needsUpdate = m.b.needsUpdate = true; m.mesh.geometry.instanceCount = 1; m.mesh.visible = true; }
   group.add(fl.group); scene.add(group); game.parts.add(P.x, P.y, P.z, { life: 1 }); game.parts.update(0.001); const water = world.water.mesh.visible, wx = game.weather.mesh.visible; world.water.mesh.visible = game.weather.mesh.visible = true;
   progress(0.45); await frame(); gfx.render(); progress(0.8); await frame();
-  // Night sky is a second sky shader.
-  const bg = scene.backgroundNode; scene.backgroundNode = world.atmo.night; gfx.render(); await frame(); scene.backgroundNode = bg; gfx.render(); progress(1); await frame();
-  scene.remove(group); fl.clear(); for (const c of cars) for (const m of [...c.group.children]) release(m, false); world.water.mesh.visible = water; game.weather.mesh.visible = wx; game.parts.clear();
+  gfx.render(); progress(1); await frame();
+  // Taken off the scene but kept: the renderer drops a shader when the last thing using it goes.
+  scene.remove(group); world.warm = group; world.water.mesh.visible = water; game.weather.mesh.visible = wx; game.parts.clear();
 }
